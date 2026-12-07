@@ -5,7 +5,7 @@
   },
   "metadata": {
     "description": "Coupler.io-authored Claude Code skills and plugins for business analytics by function (finance, sales, ecommerce, marketing & ads, SEO & GEO) plus shared capability skills and utilities",
-    "version": "1.12.0"
+    "version": "1.13.0"
   },
   "plugins": [
     {
@@ -69,6 +69,7 @@
       "skills": [
         "./marketing-and-ads/marketing-analytics",
         "./marketing-and-ads/ppc-analytics",
+        "./marketing-and-ads/paid-ads-year-in-review",
         "./marketing-and-ads/google-ads/google-ads-performance-report",
         "./marketing-and-ads/google-ads/google-ads-wasted-spend-and-scaling",
         "./marketing-and-ads/google-ads/google-ads-keyword-and-quality-score-analysis",

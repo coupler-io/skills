@@ -1,0 +1,652 @@
+<meta name='dash-one-writer'>
+<meta name='dash-form' content='dashboard'>
+<style>
+.yr { display:flex; flex-direction:column; gap: var(--cds-gap-xl); font-family: var(--font-anthropic-sans); color: var(--color-fg); }
+.yr-kicker { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); text-transform: uppercase; letter-spacing: .07em; margin: 0 0 var(--cds-gap-xs); }
+.yr-h1 { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: clamp(30px, 5vw, 46px); line-height: 1.05; margin: 0 0 var(--cds-gap-sm); }
+.yr-meta { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); margin: 0; }
+.yr-lede { font-size: var(--cds-font-size-heading); line-height: 1.5; max-width: 64ch; margin: var(--cds-gap-md) 0 0; }
+.yr-lede b { font-weight: var(--cds-font-weight-medium); font-variant-numeric: tabular-nums; }
+.yr-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: var(--cds-gap-md); }
+.yr-card { background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: var(--cds-pad-lg); min-width: 0; }
+.yr-label { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); margin: 0; }
+.yr-value { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: var(--cds-font-size-title); font-size: 34px; line-height: 1.15; margin: var(--cds-gap-xs) 0; font-variant-numeric: tabular-nums; }
+.yr-sub { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); margin: 0; line-height: 1.45; }
+.yr-sec h2 { font-size: var(--cds-font-size-title); font-weight: var(--cds-font-weight-medium); margin: 0 0 var(--cds-gap-xs); }
+.yr-note { font-size: var(--cds-font-size-body); color: var(--color-fg-muted); margin: 0 0 var(--cds-gap-md); max-width: 72ch; line-height: 1.5; }
+.yr-chart { position: relative; min-height: 280px; }
+.yr-chart.yr-short { min-height: 200px; }
+.yr-legend { display: flex; flex-wrap: wrap; gap: var(--cds-gap-xs) var(--cds-gap-md); font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); margin: 0 0 var(--cds-gap-sm); padding: 0; list-style: none; min-height: 18px; }
+.yr-legend li { display: flex; align-items: center; gap: 6px; }
+.yr-sw { width: 10px; height: 10px; border-radius: 2px; display: inline-block; flex: none; }
+.yr-tip { position: absolute; left: 0; top: 0; pointer-events: none; background: var(--cds-surface-popover); border: 1px solid var(--cds-border); box-shadow: var(--cds-shadow-popover); border-radius: var(--cds-radius); padding: 6px 10px; font-size: var(--cds-font-size-caption); color: var(--color-fg); white-space: nowrap; z-index: 5; opacity: 0; font-variant-numeric: tabular-nums; }
+.yr-tip b { display: block; font-weight: var(--cds-font-weight-medium); margin-bottom: 2px; }
+.yr-chart svg { display: block; }
+.yr-chart svg text { fill: var(--cds-text-secondary); font-size: 11px; font-family: var(--font-anthropic-sans); }
+.yr-chart .domain, .yr-chart .tick line { stroke: var(--cds-chart-axis); }
+.yr-chart .yr-grid line { stroke: var(--cds-chart-grid); }
+.yr-tablewrap { overflow-x: auto; }
+.yr-table { width: 100%; border-collapse: collapse; font-size: var(--cds-font-size-body); font-variant-numeric: tabular-nums; }
+.yr-table th { text-align: right; font-weight: var(--cds-font-weight-medium); font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); padding: 6px 8px; border-bottom: 1px solid var(--color-border-line); white-space: nowrap; vertical-align: bottom; }
+.yr-table td { text-align: right; padding: 8px; border-bottom: 1px solid var(--color-border-line); white-space: nowrap; }
+.yr-table .l { text-align: left; }
+.yr-table td.wrap { white-space: normal; min-width: 220px; color: var(--color-fg-muted); }
+.yr-table td .yr-sw { margin-right: 6px; vertical-align: baseline; }
+.yr-pill { display: inline-block; padding: 1px 9px; border-radius: 999px; font-size: var(--cds-font-size-caption); font-weight: var(--cds-font-weight-medium); border: 1px solid currentColor; }
+.v-grow { color: var(--color-ok); } .v-keep { color: var(--color-fg); } .v-fix { color: var(--color-warn); } .v-cut { color: var(--color-bad); } .v-off { color: var(--color-fg-muted); }
+.yr-two { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: var(--cds-gap-lg); }
+.yr-big { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: 30px; margin: var(--cds-gap-xs) 0; font-variant-numeric: tabular-nums; }
+.yr-bar { height: 8px; border-radius: 4px; background: var(--cds-chart-grid); overflow: hidden; margin: var(--cds-gap-sm) 0; }
+.yr-bar > span { display: block; height: 100%; border-radius: 4px; }
+.yr-dl { display: grid; grid-template-columns: auto auto; justify-content: space-between; gap: 4px var(--cds-gap-md); font-size: var(--cds-font-size-body); margin: var(--cds-gap-sm) 0 0; font-variant-numeric: tabular-nums; }
+.yr-dl dt { color: var(--color-fg-muted); }
+.yr-dl dd { margin: 0; text-align: right; }
+.yr-err { color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); }
+.yr-h3 { font-size: var(--cds-font-size-heading); font-weight: var(--cds-font-weight-medium); margin: 0 0 var(--cds-gap-sm); }
+.yr-details { font-size: var(--cds-font-size-body); color: var(--color-fg-muted); line-height: 1.5; }
+.yr-details summary { cursor: pointer; color: var(--color-fg); font-weight: var(--cds-font-weight-medium); }
+.yr-details li { margin: 4px 0; }
+</style>
+
+<div class='yr' data-read lang='en'>
+
+<!-- section:header (always) -->
+<header id='top'>
+  <p class='yr-kicker'>{{KICKER}} · Paid ads year in review</p>
+  <h1 class='yr-h1'>{{YEAR}} in paid ads</h1>
+  <p class='yr-meta'>Jan 1 – <span data-draw='val' data-source='summary' data-field='period_end' data-row='0' data-fmt='date' class='dash-skeleton'></span>, {{YEAR}} · numbers as each ad platform reports them · {{RESULTS}} are never added across platforms</p>
+  <p class='yr-lede'>You spent <b data-draw='val' data-source='summary' data-field='total_spend' data-row='0' data-fmt='money' class='dash-skeleton'></b> on ads in {{YEAR}}. <span data-draw='val' data-source='summary' data-field='leader' data-row='0' data-fmt='text' class='dash-skeleton'></span> brought the most {{RESULTS}}, <b data-draw='val' data-source='summary' data-field='leader_results' data-row='0' data-fmt='int' class='dash-skeleton'></b> at <b data-draw='val' data-source='summary' data-field='leader_cpr' data-row='0' data-fmt='money' class='dash-skeleton'></b> each.<!-- section:brand --> Of the search {{RESULTS}}, <b data-draw='val' data-source='brand_split' data-field='result_share' data-where='segment=Brand search' data-fmt='pct0' class='dash-skeleton'></b> came from brand search; the rest of search cost <b data-draw='val' data-source='brand_split' data-field='cost_per_result' data-where='segment=Everything else' data-fmt='money' class='dash-skeleton'></b> per {{RESULT}}.<!-- /section:brand --></p>
+</header>
+<!-- /section:header -->
+
+<!-- section:tiles (always; drop the brand tile with the brand section) -->
+<section class='yr-tiles' id='tiles'>
+  <div class='yr-card' id='tile-spend'>
+    <p class='yr-label'>Ad spend, {{YEAR}}</p>
+    <p class='yr-value' data-draw='val' data-source='summary' data-field='total_spend' data-row='0' data-fmt='short' data-fetchpriority='high' class='dash-skeleton'></p>
+    <!-- section:yoy --><p class='yr-sub'><span data-draw='val' data-source='summary' data-field='spend_change_pct' data-row='0' data-fmt='signed' class='dash-skeleton'></span> vs <span data-draw='val' data-source='summary' data-field='spend_prev_same_dates' data-row='0' data-fmt='short' class='dash-skeleton'></span> on the same dates of {{PREV}}</p><!-- /section:yoy -->
+  </div>
+  <div class='yr-card' id='tile-channels'>
+    <p class='yr-label'>Ad channels used</p>
+    <p class='yr-value' data-draw='val' data-source='summary' data-field='channels_used' data-row='0' data-fmt='int' class='dash-skeleton'></p>
+    <p class='yr-sub'><span data-draw='val' data-source='summary' data-field='channels_stopped' data-row='0' data-fmt='int' class='dash-skeleton'></span> stopped more than 30 days before the year's last data</p>
+  </div>
+  <div class='yr-card' id='tile-campaigns'>
+    <p class='yr-label'>Campaigns that spent money</p>
+    <p class='yr-value' data-draw='val' data-source='summary' data-field='campaigns_run' data-row='0' data-fmt='int' class='dash-skeleton'></p>
+    <p class='yr-sub'><span data-draw='val' data-source='summary' data-field='campaigns_no_results' data-row='0' data-fmt='int' class='dash-skeleton'></span> got no {{RESULTS}} and spent <span data-draw='val' data-source='summary' data-field='spend_no_results' data-row='0' data-fmt='short' class='dash-skeleton'></span> between them</p>
+  </div>
+  <!-- section:brand -->
+  <div class='yr-card' id='tile-brand'>
+    <p class='yr-label'>Search {{RESULTS}} from brand search</p>
+    <p class='yr-value' data-draw='val' data-source='brand_split' data-field='result_share' data-where='segment=Brand search' data-fmt='pct0' class='dash-skeleton'></p>
+    <p class='yr-sub'>from <span data-draw='val' data-source='brand_split' data-field='spend_share' data-where='segment=Brand search' data-fmt='pct0' class='dash-skeleton'></span> of search spend</p>
+  </div>
+  <!-- /section:brand -->
+</section>
+<!-- /section:tiles -->
+
+<!-- section:mix (always) -->
+<section class='yr-sec' id='mix'>
+  <h2>Where the money went, month by month</h2>
+  <p class='yr-note'>Spend per month in {{YEAR}}, stacked by channel.{{PARTIAL_MONTH_NOTE}}</p>
+  <ul class='yr-legend' data-draw='legend' data-source='monthly'></ul>
+  <div class='yr-chart' data-draw='monthly' data-source='monthly'></div>
+</section>
+<!-- /section:mix -->
+
+<!-- section:onoff (two or more channels) -->
+<section class='yr-sec' id='onoff'>
+  <h2>Which channels were on, and when</h2>
+  <p class='yr-note'>Each square is a month. The stronger the color, the more of that channel's own budget went into that month. Empty squares are months with no spend.</p>
+  <div class='yr-chart yr-short' data-draw='onoff' data-source='monthly'></div>
+</section>
+<!-- /section:onoff -->
+
+<!-- section:efficiency (always; the result columns, the halves chart and the call need a result) -->
+<section class='yr-sec' id='efficiency'>
+  <h2>What each channel bought</h2>
+  <p class='yr-note'>CPM is cost per 1,000 impressions, CTR is clicks per impression and CPC is cost per click. Cost per {{RESULT}} uses each platform's own count of {{RESULTS}}, so it compares channels on the platforms' terms.{{RESULT_MAPPING_NOTE}}</p>
+  <div class='yr-tablewrap'>
+    <table class='yr-table' id='eff-table' data-source='channels' data-row-key='channel'>
+      <thead><tr>
+        <th class='l' data-field='channel' data-fmt='channel'>Channel</th>
+        <th data-field='spend' data-fmt='money'>Spend</th>
+        <th data-field='spend_share' data-fmt='pct'>Share</th>
+        <th data-field='cpm' data-fmt='money2'>CPM</th>
+        <th data-field='ctr' data-fmt='pct'>CTR</th>
+        <th data-field='cpc' data-fmt='money2'>CPC</th>
+        <th data-field='results' data-fmt='int'>{{RESULTS_CAP}}</th>
+        <th data-field='cost_per_result' data-fmt='money'>Cost / {{RESULT}}</th>
+        <!-- section:value --><th data-field='result_value' data-fmt='money'>Value</th>
+        <th data-field='roas' data-fmt='x2'>ROAS</th><!-- /section:value -->
+        <th class='l' data-field='last_day' data-fmt='range'>Ran</th>
+        <th class='l' data-source='verdict' data-field='verdict' data-fmt='verdict'>{{NEXT}} call</th>
+        <th class='l wrap' data-source='verdict' data-field='reason'>Why</th>
+      </tr></thead>
+      <tbody data-draw='t-eff'></tbody>
+    </table>
+  </div>
+  <h3 class='yr-h3' style='margin-top: var(--cds-gap-lg)'>Cost per {{RESULT}}, first half vs second half</h3>
+  <ul class='yr-legend'><li><span class='yr-sw' style='background: var(--cds-chart-muted)'></span>Jan – Jun</li><li><span class='yr-sw' style='background: var(--color-fg)'></span>Jul – Dec, in the channel's color</li></ul>
+  <div class='yr-chart yr-short' data-draw='cpr' data-source='channels'></div>
+</section>
+<!-- /section:efficiency -->
+
+<!-- section:brand -->
+<section class='yr-sec' id='brand'>
+  <h2>Brand search against the rest of search</h2>
+  <p class='yr-note'>{{BRAND_DEF}} People who search for the company by name were already looking for it, so many would have come without the ad. The rest of search is what the ads found on their own.</p>
+  <div class='yr-two'>
+    <div class='yr-card' id='brand-card'>
+      <p class='yr-label'>Brand search</p>
+      <p class='yr-big' data-draw='val' data-source='brand_split' data-field='cost_per_result' data-where='segment=Brand search' data-fmt='money' class='dash-skeleton'></p>
+      <p class='yr-sub'>per {{RESULT}}</p>
+      <div class='yr-bar'><span data-draw='sharebar' data-source='brand_split' data-field='result_share' data-where='segment=Brand search'></span></div>
+      <dl class='yr-dl'>
+        <dt>Spend</dt><dd data-draw='val' data-source='brand_split' data-field='spend' data-where='segment=Brand search' data-fmt='money' class='dash-skeleton'></dd>
+        <dt>{{RESULTS_CAP}}</dt><dd data-draw='val' data-source='brand_split' data-field='results' data-where='segment=Brand search' data-fmt='int' class='dash-skeleton'></dd>
+        <dt>Share of search {{RESULTS}}</dt><dd data-draw='val' data-source='brand_split' data-field='result_share' data-where='segment=Brand search' data-fmt='pct0' class='dash-skeleton'></dd>
+      </dl>
+    </div>
+    <div class='yr-card' id='nonbrand-card'>
+      <p class='yr-label'>The rest of search</p>
+      <p class='yr-big' data-draw='val' data-source='brand_split' data-field='cost_per_result' data-where='segment=Everything else' data-fmt='money' class='dash-skeleton'></p>
+      <p class='yr-sub'>per {{RESULT}}</p>
+      <div class='yr-bar'><span data-draw='sharebar' data-source='brand_split' data-field='result_share' data-where='segment=Everything else'></span></div>
+      <dl class='yr-dl'>
+        <dt>Spend</dt><dd data-draw='val' data-source='brand_split' data-field='spend' data-where='segment=Everything else' data-fmt='money' class='dash-skeleton'></dd>
+        <dt>{{RESULTS_CAP}}</dt><dd data-draw='val' data-source='brand_split' data-field='results' data-where='segment=Everything else' data-fmt='int' class='dash-skeleton'></dd>
+        <dt>Share of search {{RESULTS}}</dt><dd data-draw='val' data-source='brand_split' data-field='result_share' data-where='segment=Everything else' data-fmt='pct0' class='dash-skeleton'></dd>
+      </dl>
+    </div>
+  </div>
+</section>
+<!-- /section:brand -->
+
+<!-- section:months (needs a result) -->
+<section class='yr-sec' id='months'>
+  <h2>Best and worst months</h2>
+  <p class='yr-note'>Per channel, the months with the lowest and highest cost per {{RESULT}}. Only months with at least {{MIN_MONTH_SPEND_TEXT}} spent and one {{RESULT}} count, and only channels with three such months.</p>
+  <div class='yr-tablewrap'>
+    <table class='yr-table' id='best-table' data-source='bestworst' data-row-key='channel'>
+      <thead><tr>
+        <th class='l' data-field='channel' data-fmt='channel'>Channel</th>
+        <th class='l' data-field='best_month' data-fmt='month'>Best month</th>
+        <th data-field='best_cpr' data-fmt='money'>Cost / {{RESULT}}</th>
+        <th data-field='best_results' data-fmt='int'>{{RESULTS_CAP}}</th>
+        <th class='l' data-field='worst_month' data-fmt='month'>Worst month</th>
+        <th data-field='worst_cpr' data-fmt='money'>Cost / {{RESULT}}</th>
+        <th data-field='worst_results' data-fmt='int'>{{RESULTS_CAP}}</th>
+        <th data-field='months_counted' data-fmt='int'>Months counted</th>
+      </tr></thead>
+      <tbody data-draw='t-best'></tbody>
+    </table>
+  </div>
+</section>
+<!-- /section:months -->
+
+<!-- section:campaigns (needs campaign names) -->
+<section class='yr-sec' id='campaigns'>
+  <h2>Top and bottom campaigns</h2>
+  <div class='yr-two'>
+    <div>
+      <h3 class='yr-h3'>Most {{RESULTS}}</h3>
+      <div class='yr-tablewrap'>
+        <table class='yr-table' id='top-table' data-source='campaigns' data-row-key='channel,campaign'>
+          <thead><tr>
+            <th class='l' data-field='campaign'>Campaign</th>
+            <th class='l' data-field='channel' data-fmt='channel'>Channel</th>
+            <th data-field='results' data-fmt='int'>{{RESULTS_CAP}}</th>
+            <th data-field='cost_per_result' data-fmt='money'>Cost / {{RESULT}}</th>
+            <th data-field='spend' data-fmt='money'>Spend</th>
+          </tr></thead>
+          <tbody data-draw='t-top'></tbody>
+        </table>
+      </div>
+    </div>
+    <div>
+      <h3 class='yr-h3'>Spent {{ZERO_SPEND_TEXT}} or more, got no {{RESULTS}}</h3>
+      <div class='yr-tablewrap'>
+        <table class='yr-table' id='zero-table' data-source='campaigns' data-row-key='channel,campaign'>
+          <thead><tr>
+            <th class='l' data-field='campaign'>Campaign</th>
+            <th class='l' data-field='channel' data-fmt='channel'>Channel</th>
+            <th data-field='spend' data-fmt='money'>Spend</th>
+            <th data-field='clicks' data-fmt='int'>Clicks</th>
+            <th class='l' data-field='last_day' data-fmt='range'>Ran</th>
+          </tr></thead>
+          <tbody data-draw='t-zero'></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
+<!-- /section:campaigns -->
+
+<!-- section:yoy (any of last year's data) -->
+<section class='yr-sec' id='yoy'>
+  <h2>{{YEAR}} vs {{PREV}}</h2>
+  <p class='yr-note'>Both years run from Jan 1 to the same day of the year.{{YOY_COVERAGE_NOTE}} Read a month with no data as missing, not as zero.</p>
+  <ul class='yr-legend'><li><span class='yr-sw' style='background: var(--cds-chart-muted)'></span>{{PREV}}</li><li><span class='yr-sw yr-sw-this'></span>{{YEAR}}</li></ul>
+  <div class='yr-chart yr-short' data-draw='yoyline' data-source='spend_by_month'></div>
+  <div class='yr-tablewrap' style='margin-top: var(--cds-gap-md)'>
+    <table class='yr-table' id='yoy-table' data-source='yoy' data-row-key='channel'>
+      <thead><tr>
+        <th class='l' data-field='channel' data-fmt='channel'>Channel</th>
+        <th data-field='spend_prev' data-fmt='money'>Spend {{PREV}}</th>
+        <th data-field='spend_this' data-fmt='money'>Spend {{YEAR}}</th>
+        <th data-field='results_prev' data-fmt='int'>{{RESULTS_CAP}} {{PREV}}</th>
+        <th data-field='results_this' data-fmt='int'>{{RESULTS_CAP}} {{YEAR}}</th>
+        <th data-field='cpr_prev' data-fmt='money'>Cost / {{RESULT}} {{PREV}}</th>
+        <th data-field='cpr_this' data-fmt='money'>Cost / {{RESULT}} {{YEAR}}</th>
+        <th class='l' data-field='first_day_prev' data-fmt='date'>{{PREV}} data starts</th>
+      </tr></thead>
+      <tbody data-draw='t-yoy'></tbody>
+    </table>
+  </div>
+</section>
+<!-- /section:yoy -->
+
+<!-- section:peak (a peak period is set and in the data) -->
+<section class='yr-sec' id='peak'>
+  <h2>{{PEAK_NAME}}</h2>
+  <p class='yr-note'>{{PEAK_DEF}} The usual week is the four weeks before, scaled to the same number of days.</p>
+  <div class='yr-tablewrap'>
+    <table class='yr-table' id='peak-table' data-source='peak' data-row-key='year,channel'>
+      <thead><tr>
+        <th class='l' data-field='year'>Year</th>
+        <th class='l' data-field='channel' data-fmt='channel'>Channel</th>
+        <th data-field='daily_spend_usual' data-fmt='money'>Spend / day, usual</th>
+        <th data-field='daily_spend_peak' data-fmt='money'>Spend / day, peak</th>
+        <th data-field='results_usual' data-fmt='dec1'>{{RESULTS_CAP}}, usual</th>
+        <th data-field='results_peak' data-fmt='int'>{{RESULTS_CAP}}, peak</th>
+        <th data-field='cpr_usual' data-fmt='money'>Cost / {{RESULT}}, usual</th>
+        <th data-field='cpr_peak' data-fmt='money'>Cost / {{RESULT}}, peak</th>
+      </tr></thead>
+      <tbody data-draw='t-peak'></tbody>
+    </table>
+  </div>
+</section>
+<!-- /section:peak -->
+
+<!-- section:notes (always) -->
+<details class='yr-details' id='notes'>
+  <summary>How the numbers and the {{NEXT}} call are worked out</summary>
+  <ul>
+    <li>Data: {{DATA_DESC}}</li>
+    <li>{{RESULTS_CAP}} are each platform's own count. They are never added across platforms, because each one counts differently and they overlap.</li>
+    <li>The {{NEXT}} call compares each channel's cost per {{RESULT}} with {{T_TEXT}}, in this order: no {{RESULTS}} with spend of at least twice that → Cut. Last spend more than 30 days before the latest data → Leave off. Fewer than {{MIN_RESULTS}} {{RESULTS}} → Too few to call. More than twice that → Cut back. Second-half cost per {{RESULT}} more than 1.5× the first half → Fix before growing. At or under it → Grow. Anything else → Keep.</li>
+  </ul>
+</details>
+<!-- /section:notes -->
+
+</div>
+
+<script>
+window.YR = (function () {
+  function isNum(v) { return v !== null && v !== undefined && v !== '' && !isNaN(+v); }
+  function order() {
+    var d = dash.data('channels');
+    return d.status === 'ok' ? d.data.map(function (r) { return r.channel; }) : [];
+  }
+  function color(ch) {
+    var o = order(), i = o.indexOf(ch);
+    if (i < 0) { i = o.length + (String(ch).length % 3); }
+    return dash.colors[i % dash.colors.length];
+  }
+  function sortCh(list) {
+    var o = order();
+    return list.slice().sort(function (a, b) {
+      var ia = o.indexOf(a), ib = o.indexOf(b);
+      return ((ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib)) || String(a).localeCompare(String(b));
+    });
+  }
+  var F = {
+    money: function (v) { return isNum(v) ? '{{CUR}}' + d3.format(',.0f')(+v) : 'n/a'; },
+    money2: function (v) { return isNum(v) ? '{{CUR}}' + d3.format(',.2f')(+v) : 'n/a'; },
+    short: function (v) { if (!isNum(v)) { return 'n/a'; } v = +v; return Math.abs(v) >= 1000 ? '{{CUR}}' + d3.format('.3~s')(v).replace('k', 'K') : '{{CUR}}' + d3.format(',.0f')(v); },
+    int: function (v) { return isNum(v) ? d3.format(',')(+v) : 'n/a'; },
+    dec1: function (v) { return isNum(v) ? d3.format(',.1f')(+v) : 'n/a'; },
+    x2: function (v) { return isNum(v) ? d3.format(',.2f')(+v) + '×' : 'n/a'; },
+    pct: function (v) { return isNum(v) ? d3.format('.1f')(+v) + '%' : 'n/a'; },
+    pct0: function (v) { return isNum(v) ? d3.format('.0f')(+v) + '%' : 'n/a'; },
+    signed: function (v) { return isNum(v) ? (+v > 0 ? '+' : '') + d3.format('.0f')(+v) + '%' : 'n/a'; },
+    date: function (v) { return v ? d3.utcFormat('%b %-d')(new Date(String(v).slice(0, 10) + 'T00:00:00Z')) : 'n/a'; },
+    month: function (v) { return v ? d3.utcFormat('%B %Y')(new Date(String(v) + '-01T00:00:00Z')) : 'n/a'; },
+    text: function (v) { return v === null || v === undefined ? 'n/a' : String(v); }
+  };
+  function fmt(kind, v) { return (F[kind] || F.text)(v); }
+  function mon(m, narrow) { var s = d3.utcFormat('%b')(new Date(m + '-01T00:00:00Z')); return narrow ? s.charAt(0) : s; }
+  function rowOf(el, rows) {
+    if (el.dataset.row !== undefined) { return rows[+el.dataset.row]; }
+    if (el.dataset.where) {
+      var pairs = el.dataset.where.split('&').map(function (p) { return p.split('=').map(decodeURIComponent); });
+      return rows.find(function (r) { return pairs.every(function (kv) { return String(r[kv[0]]) === kv[1]; }); });
+    }
+    return rows[0];
+  }
+  function ready(el, d) {
+    if (d.status === 'loading') { el.classList.add('dash-skeleton'); el.textContent = ''; return false; }
+    el.classList.remove('dash-skeleton');
+    if (d.status !== 'ok') { el.textContent = '—'; return false; }
+    return true;
+  }
+  function tip(el) {
+    var node = document.createElement('div');
+    node.className = 'yr-tip';
+    return {
+      node: node,
+      show: function (ev, title, lines) {
+        node.replaceChildren();
+        var b = document.createElement('b'); b.textContent = title; node.append(b);
+        lines.forEach(function (kv) { var div = document.createElement('div'); div.textContent = kv[0] + ': ' + kv[1]; node.append(div); });
+        var r = el.getBoundingClientRect();
+        node.style.opacity = 1;
+        var w = node.offsetWidth, h = node.offsetHeight;
+        var x = ev.clientX - r.left + 12, y = ev.clientY - r.top + 12;
+        if (x + w > r.width) { x = Math.max(0, ev.clientX - r.left - w - 12); }
+        if (y + h > r.height) { y = Math.max(0, ev.clientY - r.top - h - 12); }
+        node.style.left = x + 'px'; node.style.top = y + 'px';
+      },
+      hide: function () { node.style.opacity = 0; }
+    };
+  }
+  function fail(el, d, what) {
+    el.replaceChildren();
+    if (d.status === 'error' || d.status === 'missing') { var p = document.createElement('p'); p.className = 'yr-err'; p.textContent = what + ' could not load.'; el.append(p); }
+  }
+  function note(tbody, n, text) { var tr = document.createElement('tr'); var td = document.createElement('td'); td.colSpan = n; td.className = 'l yr-err'; td.textContent = text; tr.append(td); tbody.append(tr); }
+  var VCLASS = { 'Grow': 'grow', 'Keep': 'keep', 'Fix before growing': 'fix', 'Cut back': 'cut', 'Cut': 'cut', 'Leave off': 'off', 'Too few to call': 'off' };
+  function table(tbody, d, rows, keys, extra) {
+    var tbl = tbody.closest('table');
+    var ths = Array.prototype.slice.call(tbl.querySelectorAll('thead th'));
+    tbody.replaceChildren();
+    if (d.status === 'loading') { note(tbody, ths.length, 'Loading…'); return; }
+    if (d.status !== 'ok') { note(tbody, ths.length, d.status === 'error' ? 'This table could not load.' : '—'); return; }
+    if (!rows.length) { note(tbody, ths.length, 'Nothing to show.'); return; }
+    rows.forEach(function (r) {
+      var tr = document.createElement('tr');
+      tr.dataset.key = keys.map(function (k) { return encodeURIComponent(String(r[k])); }).join(',');
+      ths.forEach(function (th) {
+        var td = document.createElement('td');
+        var f = th.dataset.field, src = th.dataset.source, kind = th.dataset.fmt || 'text';
+        var row = r;
+        if (src && src !== tbl.dataset.source) {
+          var list = (extra && extra[src]) || [];
+          row = list.find(function (x) { return keys.every(function (k) { return String(x[k]) === String(r[k]); }); }) || {};
+        }
+        var v = row[f];
+        if (th.classList.contains('l')) { td.className = 'l'; }
+        if (th.classList.contains('wrap')) { td.classList.add('wrap'); }
+        if (kind === 'channel') {
+          var sw = document.createElement('span'); sw.className = 'yr-sw'; sw.style.background = color(v);
+          td.append(sw, document.createTextNode(String(v)));
+        } else if (kind === 'verdict') {
+          var pill = document.createElement('span'); pill.className = 'yr-pill v-' + (VCLASS[v] || 'keep'); pill.textContent = v || '—'; td.append(pill);
+        } else if (kind === 'range') {
+          td.textContent = fmt('date', row.first_day) + ' – ' + fmt('date', row.last_day);
+        } else {
+          td.textContent = fmt(kind, v);
+        }
+        tr.append(td);
+      });
+      tbody.append(tr);
+    });
+  }
+  return { isNum: isNum, color: color, sortCh: sortCh, fmt: fmt, mon: mon, rowOf: rowOf, ready: ready, tip: tip, fail: fail, table: table };
+})();
+</script>
+
+<script>
+dash.calc('summary', {
+  inputs: ['channels', 'campaigns', 'yoy'],
+  title: '{{YEAR}} headline numbers',
+  description: 'Totals across channels: spend, channels used, campaigns run, the channel with the most {{RESULTS}}, and spend against the same dates of {{PREV}}. {{RESULTS_CAP}} are never added across channels.',
+  fn: (channels, campaigns, yoy) => {
+    const n = (v) => +v || 0;
+    const day = (s) => new Date(String(s).slice(0, 10) + 'T00:00:00Z');
+    const end = d3.max(channels, (r) => r.last_day);
+    const stopped = channels.filter((r) => end && (day(end) - day(r.last_day)) / 864e5 > 30).length;
+    const sPrev = d3.sum(yoy, (r) => n(r.spend_prev));
+    const sThis = d3.sum(yoy, (r) => n(r.spend_this));
+    const zero = campaigns.filter((r) => n(r.results) === 0);
+    const lead = channels.slice().sort((a, b) => (n(b.results) - n(a.results)) || (n(a.cost_per_result) - n(b.cost_per_result)))[0] || {};
+    return [{
+      total_spend: Math.round(d3.sum(channels, (r) => n(r.spend))),
+      channels_used: channels.length,
+      channels_stopped: stopped,
+      campaigns_run: campaigns.length,
+      campaigns_no_results: zero.length,
+      spend_no_results: Math.round(d3.sum(zero, (r) => n(r.spend))),
+      leader: lead.channel || null,
+      leader_results: lead.results === undefined ? null : n(lead.results),
+      leader_cpr: lead.cost_per_result === undefined ? null : lead.cost_per_result,
+      period_end: end || null,
+      spend_prev_same_dates: sPrev ? Math.round(sPrev) : null,
+      spend_change_pct: sPrev ? Math.round((sThis / sPrev - 1) * 100) : null
+    }];
+  }
+});
+
+dash.calc('verdict', {
+  inputs: ['channels'],
+  title: '{{NEXT}} call per channel',
+  description: 'A grow, keep, fix or cut call per channel from its {{YEAR}} cost per {{RESULT}} against a reference cost, its trend between the two halves of the year, and whether it is still running.',
+  fn: (channels) => {
+    const TARGET = {{TARGET_OR_NULL}};
+    const STOPPED_DAYS = 30, MIN_RESULTS = {{MIN_RESULTS}}, CUT_ABOVE = 2, WORSE_BY = 1.5;
+    const num = (v) => (v === null || v === undefined || v === '' ? null : +v);
+    const day = (s) => new Date(String(s).slice(0, 10) + 'T00:00:00Z');
+    const money = (v) => '{{CUR}}' + d3.format(',.0f')(+v);
+    const costs = channels.map((r) => num(r.cost_per_result)).filter((v) => v !== null);
+    const T = TARGET !== null ? TARGET : (costs.length ? d3.median(costs) : null);
+    const end = d3.max(channels, (r) => r.last_day);
+    return channels.map((r) => {
+      const res = +r.results || 0, spend = +r.spend || 0;
+      const cpr = num(r.cost_per_result), h1 = num(r.cpr_h1), h2 = num(r.cpr_h2);
+      const idle = end ? (day(end) - day(r.last_day)) / 864e5 : 0;
+      let verdict, reason;
+      if (T === null) { verdict = 'Too few to call'; reason = 'No channel has {{RESULTS}} to compare.'; }
+      else if (!res && spend >= 2 * T) { verdict = 'Cut'; reason = money(spend) + ' spent with no {{RESULTS}}.'; }
+      else if (idle > STOPPED_DAYS) { verdict = 'Leave off'; reason = 'Stopped ' + d3.utcFormat('%b %-d')(day(r.last_day)) + (cpr !== null ? ' at ' + money(cpr) + ' per {{RESULT}}' : '') + '. Restart only with a new angle.'; }
+      else if (res < MIN_RESULTS) { verdict = 'Too few to call'; reason = res + ' {{RESULTS}} in the year.'; }
+      else if (cpr > CUT_ABOVE * T) { verdict = 'Cut back'; reason = money(cpr) + ' per {{RESULT}}, over twice the ' + money(T) + ' reference.'; }
+      else if (h1 && h2 && h2 > h1 * WORSE_BY) { verdict = 'Fix before growing'; reason = 'Cost per {{RESULT}} went from ' + money(h1) + ' in Jan–Jun to ' + money(h2) + ' in Jul–Dec.'; }
+      else if (cpr <= T) { verdict = 'Grow'; reason = money(cpr) + ' per {{RESULT}}, at or under the ' + money(T) + ' reference.'; }
+      else { verdict = 'Keep'; reason = money(cpr) + ' per {{RESULT}}, within twice the ' + money(T) + ' reference.'; }
+      return { channel: r.channel, verdict: verdict, reason: reason };
+    });
+  }
+});
+
+dash.calc('spend_by_month', {
+  inputs: ['monthly'],
+  title: 'Monthly spend, {{PREV}} vs {{YEAR}}',
+  description: 'Spend of all channels added up per calendar month. A month with no rows at all is left empty.',
+  fn: (monthly) => d3.range(1, 13).map((m) => {
+    const mm = String(m).padStart(2, '0');
+    const a = monthly.filter((r) => r.month === '{{PREV}}-' + mm);
+    const b = monthly.filter((r) => r.month === '{{YEAR}}-' + mm);
+    return {
+      month: mm,
+      spend_prev: a.length ? Math.round(d3.sum(a, (r) => +r.spend || 0)) : null,
+      spend_this: b.length ? Math.round(d3.sum(b, (r) => +r.spend || 0)) : null
+    };
+  })
+});
+</script>
+
+<script>
+dash.draw('val', function (el) {
+  var d = dash.data(el.dataset.source);
+  if (!YR.ready(el, d)) { return; }
+  var row = YR.rowOf(el, Array.isArray(d.data) ? d.data : []);
+  el.textContent = row ? YR.fmt(el.dataset.fmt, row[el.dataset.field]) : '—';
+});
+
+dash.draw('sharebar', function (el) {
+  var d = dash.data(el.dataset.source);
+  if (d.status !== 'ok') { el.style.width = '0%'; return; }
+  var row = YR.rowOf(el, d.data);
+  el.style.width = (row ? Math.max(0, Math.min(100, +row[el.dataset.field] || 0)) : 0) + '%';
+  el.style.background = el.dataset.where.indexOf('Brand') >= 0 ? dash.colors[0] : 'var(--cds-chart-muted)';
+});
+
+document.querySelectorAll('.yr-sw-this').forEach(function (s) { s.style.background = dash.colors[0]; });
+
+dash.draw('legend', function (el) {
+  var d = dash.data('monthly');
+  el.replaceChildren();
+  if (d.status !== 'ok') { return; }
+  var chans = YR.sortCh(Array.from(new Set(d.data.filter(function (r) { return String(r.month).indexOf('{{YEAR}}-') === 0 && +r.spend > 0; }).map(function (r) { return r.channel; }))));
+  chans.forEach(function (c) {
+    var li = document.createElement('li'); var sw = document.createElement('span'); sw.className = 'yr-sw'; sw.style.background = YR.color(c);
+    li.append(sw, document.createTextNode(c)); el.append(li);
+  });
+});
+
+dash.draw('monthly', function (el) {
+  var d = dash.data('monthly');
+  if (d.status !== 'ok') { YR.fail(el, d, 'Monthly spend'); return; }
+  var rows = d.data.filter(function (r) { return String(r.month).indexOf('{{YEAR}}-') === 0; });
+  var months = d3.range(1, 13).map(function (m) { return '{{YEAR}}-' + String(m).padStart(2, '0'); });
+  var chans = YR.sortCh(Array.from(new Set(rows.map(function (r) { return r.channel; }))));
+  var tbl = months.map(function (m) {
+    var o = { month: m };
+    chans.forEach(function (c) { o[c] = d3.sum(rows.filter(function (x) { return x.month === m && x.channel === c; }), function (x) { return +x.spend || 0; }); });
+    return o;
+  });
+  var W = el.clientWidth || 600, H = 280, M = { t: 12, r: 8, b: 26, l: 52 };
+  var narrow = W < 520;
+  var x = d3.scaleBand().domain(months).range([M.l, W - M.r]).padding(0.22);
+  var ymax = d3.max(tbl, function (o) { return d3.sum(chans, function (c) { return o[c]; }); }) || 1;
+  var y = d3.scaleLinear().domain([0, ymax]).nice().range([H - M.b, M.t]);
+  var svg = d3.create('svg').attr('width', W).attr('height', H).attr('role', 'img').attr('aria-label', 'Monthly ad spend in {{YEAR}}, stacked by channel');
+  svg.append('g').attr('class', 'yr-grid').attr('transform', 'translate(' + M.l + ',0)').call(d3.axisLeft(y).ticks(5).tickSize(-(W - M.l - M.r)).tickFormat('')).call(function (g) { g.select('.domain').remove(); });
+  svg.append('g').attr('transform', 'translate(' + M.l + ',0)').call(d3.axisLeft(y).ticks(5).tickFormat(function (v) { return YR.fmt('short', v); })).call(function (g) { g.select('.domain').remove(); g.selectAll('line').remove(); });
+  svg.append('g').attr('transform', 'translate(0,' + (H - M.b) + ')').call(d3.axisBottom(x).tickSizeOuter(0).tickFormat(function (m) { return YR.mon(m, narrow); }));
+  var tip = YR.tip(el);
+  var series = d3.stack().keys(chans)(tbl);
+  svg.append('g').selectAll('g').data(series).join('g').style('fill', function (s) { return YR.color(s.key); })
+    .selectAll('rect').data(function (s) { return s.map(function (v) { return { v: v, key: s.key }; }); }).join('rect')
+    .attr('x', function (p) { return x(p.v.data.month); }).attr('width', x.bandwidth())
+    .attr('y', function (p) { return y(p.v[1]); }).attr('height', function (p) { return Math.max(0, y(p.v[0]) - y(p.v[1])); })
+    .on('pointermove', function (ev, p) {
+      var tot = d3.sum(chans, function (c) { return p.v.data[c]; });
+      tip.show(ev, YR.fmt('month', p.v.data.month), [[p.key, YR.fmt('money', p.v.data[p.key])], ['All channels', YR.fmt('money', tot)]]);
+    })
+    .on('pointerleave', function () { tip.hide(); });
+  el.replaceChildren(svg.node(), tip.node);
+});
+
+dash.draw('onoff', function (el) {
+  var d = dash.data('monthly');
+  if (d.status !== 'ok') { YR.fail(el, d, 'Channel activity'); return; }
+  var rows = d.data.filter(function (r) { return String(r.month).indexOf('{{YEAR}}-') === 0; });
+  var months = d3.range(1, 13).map(function (m) { return '{{YEAR}}-' + String(m).padStart(2, '0'); });
+  var chans = YR.sortCh(Array.from(new Set(rows.map(function (r) { return r.channel; }))));
+  var W = el.clientWidth || 600, rowH = 28;
+  var narrow = W < 520;
+  var M = { t: 22, r: 4, b: 4, l: Math.min(140, Math.max(70, W * 0.24)) };
+  var H = M.t + chans.length * rowH + M.b;
+  var x = d3.scaleBand().domain(months).range([M.l, W - M.r]).padding(0.12);
+  var y = d3.scaleBand().domain(chans).range([M.t, H - M.b]).padding(0.14);
+  var svg = d3.create('svg').attr('width', W).attr('height', H).attr('role', 'img').attr('aria-label', 'Months each ad channel was running in {{YEAR}}');
+  svg.append('g').selectAll('text').data(months).join('text').attr('x', function (m) { return x(m) + x.bandwidth() / 2; }).attr('y', 14).attr('text-anchor', 'middle').text(function (m) { return YR.mon(m, narrow); });
+  svg.append('g').selectAll('text').data(chans).join('text').attr('x', 0).attr('y', function (c) { return y(c) + y.bandwidth() / 2 + 4; }).text(function (c) { return c; });
+  var cells = [];
+  chans.forEach(function (c) {
+    var mine = rows.filter(function (r) { return r.channel === c; });
+    var top = d3.max(mine, function (r) { return +r.spend || 0; }) || 1;
+    months.forEach(function (m) {
+      var hit = mine.filter(function (r) { return r.month === m; });
+      var spend = d3.sum(hit, function (r) { return +r.spend || 0; });
+      cells.push({ c: c, m: m, spend: spend, results: d3.sum(hit, function (r) { return +r.results || 0; }), op: spend > 0 ? 0.25 + 0.75 * Math.sqrt(spend / top) : 0 });
+    });
+  });
+  var tip = YR.tip(el);
+  svg.append('g').selectAll('rect').data(cells).join('rect')
+    .attr('x', function (p) { return x(p.m); }).attr('y', function (p) { return y(p.c); })
+    .attr('width', x.bandwidth()).attr('height', y.bandwidth()).attr('rx', 3)
+    .style('fill', function (p) { return p.spend > 0 ? YR.color(p.c) : 'transparent'; })
+    .style('fill-opacity', function (p) { return p.op; })
+    .style('stroke', function (p) { return p.spend > 0 ? 'none' : 'var(--cds-chart-grid)'; })
+    .on('pointermove', function (ev, p) { tip.show(ev, p.c + ' · ' + YR.fmt('month', p.m), [['Spend', YR.fmt('money', p.spend)], ['{{RESULTS_CAP}}', YR.fmt('int', p.results)]]); })
+    .on('pointerleave', function () { tip.hide(); });
+  el.replaceChildren(svg.node(), tip.node);
+});
+
+dash.draw('cpr', function (el) {
+  var d = dash.data('channels');
+  if (d.status !== 'ok') { YR.fail(el, d, 'Cost per {{RESULT}}'); return; }
+  var rows = d.data.filter(function (r) { return YR.isNum(r.cpr_h1) || YR.isNum(r.cpr_h2); });
+  rows = rows.slice().sort(function (a, b) { return (+a.cost_per_result || 0) - (+b.cost_per_result || 0); });
+  var W = el.clientWidth || 600, rowH = 40;
+  var M = { t: 4, r: 60, b: 4, l: Math.min(140, Math.max(80, W * 0.22)) };
+  var H = M.t + rows.length * rowH + M.b;
+  var y = d3.scaleBand().domain(rows.map(function (r) { return r.channel; })).range([M.t, H - M.b]).padding(0.2);
+  var inner = d3.scaleBand().domain(['cpr_h1', 'cpr_h2']).range([0, y.bandwidth()]).padding(0.1);
+  var xmax = d3.max(rows, function (r) { return Math.max(+r.cpr_h1 || 0, +r.cpr_h2 || 0); }) || 1;
+  var x = d3.scaleLinear().domain([0, xmax]).range([M.l, W - M.r]);
+  var svg = d3.create('svg').attr('width', W).attr('height', H).attr('role', 'img').attr('aria-label', 'Cost per {{RESULT}} by channel, January to June against July to December {{YEAR}}');
+  svg.append('g').selectAll('text').data(rows).join('text').attr('x', 0).attr('y', function (r) { return y(r.channel) + y.bandwidth() / 2 + 4; }).text(function (r) { return r.channel; });
+  var parts = [];
+  rows.forEach(function (r) { ['cpr_h1', 'cpr_h2'].forEach(function (k) { if (YR.isNum(r[k])) { parts.push({ r: r, k: k, v: +r[k] }); } }); });
+  var tip = YR.tip(el);
+  var g = svg.append('g').selectAll('g').data(parts).join('g');
+  g.append('rect').attr('x', M.l).attr('y', function (p) { return y(p.r.channel) + inner(p.k); })
+    .attr('width', function (p) { return Math.max(1, x(p.v) - M.l); }).attr('height', inner.bandwidth()).attr('rx', 2)
+    .style('fill', function (p) { return p.k === 'cpr_h1' ? 'var(--cds-chart-muted)' : YR.color(p.r.channel); })
+    .on('pointermove', function (ev, p) { tip.show(ev, p.r.channel, [[p.k === 'cpr_h1' ? 'Jan – Jun' : 'Jul – Dec', YR.fmt('money', p.v) + ' per {{RESULT}}']]); })
+    .on('pointerleave', function () { tip.hide(); });
+  g.append('text').attr('x', function (p) { return x(p.v) + 4; }).attr('y', function (p) { return y(p.r.channel) + inner(p.k) + inner.bandwidth() / 2 + 4; }).text(function (p) { return YR.fmt('money', p.v); });
+  el.replaceChildren(svg.node(), tip.node);
+});
+
+dash.draw('yoyline', function (el) {
+  var d = dash.data('spend_by_month');
+  if (d.status !== 'ok') { YR.fail(el, d, 'Spend by month'); return; }
+  var rows = d.data || [];
+  var W = el.clientWidth || 600, H = 220, M = { t: 12, r: 12, b: 26, l: 52 };
+  var narrow = W < 520;
+  var x = d3.scalePoint().domain(rows.map(function (r) { return r.month; })).range([M.l + 8, W - M.r - 8]);
+  var ymax = d3.max(rows, function (r) { return Math.max(+r.spend_prev || 0, +r.spend_this || 0); }) || 1;
+  var y = d3.scaleLinear().domain([0, ymax]).nice().range([H - M.b, M.t]);
+  var svg = d3.create('svg').attr('width', W).attr('height', H).attr('role', 'img').attr('aria-label', 'Monthly ad spend, {{PREV}} against {{YEAR}}');
+  svg.append('g').attr('class', 'yr-grid').attr('transform', 'translate(' + M.l + ',0)').call(d3.axisLeft(y).ticks(4).tickSize(-(W - M.l - M.r)).tickFormat('')).call(function (g) { g.select('.domain').remove(); });
+  svg.append('g').attr('transform', 'translate(' + M.l + ',0)').call(d3.axisLeft(y).ticks(4).tickFormat(function (v) { return YR.fmt('short', v); })).call(function (g) { g.select('.domain').remove(); g.selectAll('line').remove(); });
+  svg.append('g').attr('transform', 'translate(0,' + (H - M.b) + ')').call(d3.axisBottom(x).tickSizeOuter(0).tickFormat(function (m) { return YR.mon('{{YEAR}}-' + m, narrow); }));
+  [['spend_prev', 'var(--cds-chart-muted)'], ['spend_this', dash.colors[0]]].forEach(function (s) {
+    var line = d3.line().defined(function (r) { return YR.isNum(r[s[0]]); }).x(function (r) { return x(r.month); }).y(function (r) { return y(+r[s[0]]); });
+    svg.append('path').datum(rows).attr('d', line).style('fill', 'none').style('stroke', s[1]).style('stroke-width', 2);
+    svg.append('g').selectAll('circle').data(rows.filter(function (r) { return YR.isNum(r[s[0]]); })).join('circle')
+      .attr('cx', function (r) { return x(r.month); }).attr('cy', function (r) { return y(+r[s[0]]); }).attr('r', 3).style('fill', s[1]);
+  });
+  var tip = YR.tip(el);
+  var step = rows.length > 1 ? x(rows[1].month) - x(rows[0].month) : W;
+  svg.append('g').selectAll('rect').data(rows).join('rect')
+    .attr('x', function (r) { return x(r.month) - step / 2; }).attr('width', step).attr('y', M.t).attr('height', H - M.t - M.b).style('fill', 'transparent')
+    .on('pointermove', function (ev, r) { tip.show(ev, YR.mon('{{YEAR}}-' + r.month), [['{{PREV}}', r.spend_prev === null ? 'no data' : YR.fmt('money', r.spend_prev)], ['{{YEAR}}', r.spend_this === null ? 'no data' : YR.fmt('money', r.spend_this)]]); })
+    .on('pointerleave', function () { tip.hide(); });
+  el.replaceChildren(svg.node(), tip.node);
+});
+
+dash.draw('t-eff', function (tb) {
+  var d = dash.data('channels'), v = dash.data('verdict');
+  YR.table(tb, d, d.data, ['channel'], { verdict: v.status === 'ok' ? v.data : [] });
+});
+dash.draw('t-best', function (tb) { var d = dash.data('bestworst'); YR.table(tb, d, d.data, ['channel']); });
+dash.draw('t-top', function (tb) {
+  var d = dash.data('campaigns');
+  var rows = d.data.filter(function (r) { return +r.results > 0; }).sort(function (a, b) { return (+b.results - +a.results) || (+a.cost_per_result - +b.cost_per_result); }).slice(0, 8);
+  YR.table(tb, d, rows, ['channel', 'campaign']);
+});
+dash.draw('t-zero', function (tb) {
+  var d = dash.data('campaigns');
+  var rows = d.data.filter(function (r) { return +r.results === 0 && +r.spend >= {{ZERO_SPEND}}; }).sort(function (a, b) { return +b.spend - +a.spend; }).slice(0, 10);
+  YR.table(tb, d, rows, ['channel', 'campaign']);
+});
+dash.draw('t-yoy', function (tb) { var d = dash.data('yoy'); YR.table(tb, d, d.data, ['channel']); });
+dash.draw('t-peak', function (tb) { var d = dash.data('peak'); YR.table(tb, d, d.data, ['year', 'channel']); });
+</script>
