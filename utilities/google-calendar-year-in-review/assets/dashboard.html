@@ -51,6 +51,15 @@
   .cy-card { position: relative; }
   .cy-fluffy-corner { position: absolute; top: -22px; right: -12px; width: 92px; height: auto; transform: rotate(7deg); }
   .cy-has-fluffy > .cy-kicker, .cy-has-fluffy > h2 { padding-right: 76px; }
+  /* December snow over the hero, behind the text. The script below only adds it in December. */
+  .cy-hero { position: relative; overflow: hidden; isolation: isolate; }
+  .cy-hero-text, .cy-fluffy-hero { position: relative; z-index: 1; }
+  .cy-snow { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
+  .cy-flake { position: absolute; top: var(--y); left: var(--x); width: var(--s); height: var(--s); border-radius: 50%; background: var(--cp-white); box-shadow: 0 0 4px var(--cp-blue-500); opacity: var(--o); }
+  @media (prefers-reduced-motion: no-preference) {
+    .cy-flake { top: -12px; animation: cy-fall var(--d) linear var(--delay) infinite; }
+    @keyframes cy-fall { from { top: -12px; transform: translateX(0); } 50% { transform: translateX(var(--drift)); } to { top: calc(100% + 12px); transform: translateX(0); } }
+  }
   @media (prefers-reduced-motion: no-preference) {
     .cy-fluffy-hero { animation: cy-bob 4s var(--cds-ease-out, ease-in-out) infinite alternate; }
     @keyframes cy-bob { from { transform: translateY(0) rotate(-2deg); } to { transform: translateY(-6px) rotate(2deg); } }
@@ -160,6 +169,23 @@
   // Christmas Fluffy only shows in December.
   const cyXmas = new Date().getMonth() === 11;
   document.querySelectorAll('.cy-fluffy').forEach((img) => { img.hidden = !cyXmas; });
+
+  // Snow falls over the hero in December too (static flakes when the reader prefers reduced motion).
+  if (cyXmas) {
+    const snow = document.createElement('div');
+    snow.className = 'cy-snow';
+    snow.setAttribute('aria-hidden', 'true');
+    const rnd = (a, b) => a + Math.random() * (b - a);
+    for (let i = 0; i < 60; i++) {
+      const f = document.createElement('span');
+      f.className = 'cy-flake';
+      const d = rnd(7, 15);
+      f.style.cssText = `--x:${rnd(0, 100)}%;--y:${rnd(0, 95)}%;--s:${rnd(4, 10).toFixed(1)}px;--o:${rnd(.7, 1).toFixed(2)};` +
+        `--d:${d.toFixed(1)}s;--delay:${(-rnd(0, d)).toFixed(1)}s;--drift:${rnd(-24, 24).toFixed(0)}px`;
+      snow.append(f);
+    }
+    document.getElementById('hero').prepend(snow);
+  }
 
   window.cyFmt = {
     n: (v) => (v == null || v === '' ? '—' : d3.format(',')(+v)),

@@ -64,6 +64,10 @@ the corners of the slot, people, months and meetings cards. A script at the top 
 all five unless the reader's clock says December, so a run in March gets the plain page with no
 rework. The pictures carry no data and are decoration only (empty `alt` on the corner ones).
 
+The same December check adds light snowfall behind the hero text: white flakes with a faint
+`blue-500` edge so they show on the peach-to-blue wash. It stays in the hero, never over a chart.
+Readers who prefer reduced motion get still flakes.
+
 ## Tone
 
 The fixed text carries the jokes ("'Quick sync' was never quick"). Data never does: names,

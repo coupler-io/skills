@@ -164,7 +164,7 @@ Two parts, in this order.
 gaps, and the definitions from D in one line. Numbers come from the queries, never rounded by eye.
 
 **2. A live dashboard**, built as a Claude Data dashboard from `references/dashboard.md` and
-`assets/dashboard.html`, in Coupler.io's brand colors, with Christmas Fluffy in December. Each section is a live query on the saved
+`assets/dashboard.html`, in Coupler.io's brand colors, with Christmas Fluffy and snow in December. Each section is a live query on the saved
 table, so the page extends itself day by day until 31 December. The keep / trim / drop calls from F
 go in the chat answer only, not on the page. If the client has no Data dashboard type, use
 `coupler-io-live-dashboard` instead, with the same queries.
