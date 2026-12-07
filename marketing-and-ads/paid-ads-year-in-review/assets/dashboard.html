@@ -16,6 +16,21 @@
   --yr-c5: var(--cp-blue-600); --yr-c6: var(--cp-red); --yr-c7: var(--cp-grey-500);
   background: var(--cp-grey-100); border-radius: 16px; padding: 0 clamp(16px, 3vw, 32px) clamp(16px, 3vw, 32px);
 }
+.yr-hero > * { position: relative; z-index: 1; }
+/* Festive snow (section:festive). Decoration only: it never covers text and stays still for readers who turn motion off. */
+.yr-hero { position: relative; overflow: hidden; }
+.yr-hero.is-festive { padding-bottom: calc(clamp(24px, 4vw, 44px) + 34px); }
+.yr-snow { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
+.yr-snow i { position: absolute; inset: -100% 0 0 0; height: 200%; background-repeat: repeat; animation: yr-fall linear infinite; }
+.yr-snow i:nth-child(1) { background-image: radial-gradient(circle, rgba(255,255,255,.95) 0 2.5px, transparent 3px); background-size: 90px 110px; animation-duration: 22s; }
+.yr-snow i:nth-child(2) { background-image: radial-gradient(circle, rgba(255,255,255,.8) 0 1.5px, transparent 2px); background-size: 60px 70px; background-position: 30px 20px; animation-duration: 30s; }
+.yr-snow i:nth-child(3) { background-image: radial-gradient(circle, rgba(255,255,255,.7) 0 4px, transparent 4.5px); background-size: 170px 190px; background-position: 70px 50px; animation-duration: 16s; }
+@keyframes yr-fall { from { transform: translateY(0); } to { transform: translateY(50%); } }
+@media (prefers-reduced-motion: reduce) { .yr-snow i { animation: none; } }
+.yr-flake { position: absolute; z-index: 0; color: var(--cp-white); opacity: .85; pointer-events: none; }
+.yr-flake svg { display: block; width: 100%; height: 100%; }
+.yr-drift { position: absolute; left: 0; right: 0; bottom: -1px; height: 40px; z-index: 0; pointer-events: none; color: var(--cp-grey-100); }
+.yr-drift svg { display: block; width: 100%; height: 100%; }
 .yr-hero { background: linear-gradient(135deg, var(--cp-sunset-light), var(--cp-blue-300)); border-radius: 16px 16px 0 0; padding: clamp(24px, 4vw, 44px); margin: 0 calc(-1 * clamp(16px, 3vw, 32px)); }
 .yr { display:flex; flex-direction:column; gap: var(--cds-gap-xl); font-family: var(--font-anthropic-sans); color: var(--color-fg); }
 .yr-kicker { font-size: var(--cds-font-size-caption); font-weight: 700; color: var(--cp-blue-700); text-transform: uppercase; letter-spacing: .1em; margin: 0 0 var(--cds-gap-xs); }
@@ -67,7 +82,13 @@
 <div class='yr' data-read lang='en'>
 
 <!-- section:header (always) -->
-<header class='yr-hero' id='top'>
+<header class='yr-hero is-festive' id='top'>
+  <!-- section:festive -->
+  <div class='yr-snow' aria-hidden='true'><i></i><i></i><i></i></div>
+  <span class='yr-flake' aria-hidden='true' style='top: 18px; right: 6%; width: 46px; height: 46px; transform: rotate(12deg)'><svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.6' stroke-linecap='round'><path d='M12 2v20M3.3 7l17.4 10M3.3 17l17.4-10M12 2l-2.5 2.5M12 2l2.5 2.5M12 22l-2.5-2.5M12 22l2.5-2.5M3.3 7l3.4-.9M3.3 7l.9 3.4M20.7 17l-3.4.9M20.7 17l-.9-3.4M3.3 17l.9-3.4M3.3 17l3.4.9M20.7 7l-.9 3.4M20.7 7l-3.4-.9'/></svg></span>
+  <span class='yr-flake' aria-hidden='true' style='top: 74px; right: 16%; width: 24px; height: 24px; opacity: .6; transform: rotate(-20deg)'><svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round'><path d='M12 2v20M3.3 7l17.4 10M3.3 17l17.4-10'/></svg></span>
+  <div class='yr-drift' aria-hidden='true'><svg viewBox='0 0 1200 40' preserveAspectRatio='none'><path fill='currentColor' d='M0 40V26c40-14 80-16 120-6s80 12 130-2 90-18 140-4 90 14 140 0 100-16 150-2 90 12 140-2 100-14 150 0 80 10 130-2 60 10 100 0V40z'/></svg></div>
+  <!-- /section:festive -->
   <p class='yr-kicker'>{{KICKER}} · Paid ads year in review</p>
   <h1 class='yr-h1'>{{YEAR}} in paid ads</h1>
   <p class='yr-meta'>Jan 1 – <span data-draw='val' data-source='summary' data-field='period_end' data-row='0' data-fmt='date' class='dash-skeleton'></span>, {{YEAR}} · numbers as each ad platform reports them · {{RESULTS}} are never added across platforms</p>

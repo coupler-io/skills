@@ -47,6 +47,7 @@ tile. Remove every one.
 | `yoy` | No data from last year at all |
 | `peak` | No peak period set, or its dates are outside the data |
 | `value` | No conversion value on any platform |
+| `festive` | The review isn't made in December or January, or the user doesn't want it. Also take `is-festive` off the header |
 
 `header`, `tiles`, `mix`, `efficiency` and `notes` always stay. Without a result column, also remove
 the cost-per-result columns, the halves chart and the call column from `efficiency`, and say on the
