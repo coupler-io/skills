@@ -1,0 +1,721 @@
+<meta name="dash-one-writer">
+<meta name="dash-form" content="dashboard">
+<style>
+  /* Coupler.io Marketing design system tokens. The page keeps its own light, on-brand ground in every reader theme. */
+  .yir {
+    --cp-white:#ffffff; --cp-grey-100:#f8fafc; --cp-grey-200:#f1f4f9; --cp-grey-300:#e1e5f2; --cp-grey-400:#b7bed2;
+    --cp-grey-500:#767b8c; --cp-grey-600:#3e424f; --cp-ink:#181a20;
+    --cp-blue-300:#dbe8ff; --cp-blue-500:#8aaee1; --cp-blue-600:#4278b4; --cp-blue-700:#23548a; --cp-blue-800:#033652; --cp-blue-900:#0c223a;
+    --cp-sunset-light:#f9e4da; --cp-sunset:#fca379; --cp-algae-light:#c8f2d6; --cp-algae:#44b473; --cp-red-light:#ffbec5; --cp-red:#de707b;
+    --color-fg: var(--cp-ink); --color-fg-muted: var(--cp-grey-600); --color-bg: var(--cp-grey-100); --color-panel: var(--cp-white);
+    --color-border-line: var(--cp-grey-300); --color-ok: var(--cp-algae); --color-warn: var(--cp-sunset); --color-bad: var(--cp-red);
+    --cds-chart-grid: var(--cp-grey-300); --cds-chart-axis: var(--cp-grey-400); --cds-chart-reference: var(--cp-grey-500);
+    --cds-text-secondary: var(--cp-grey-600); --cds-surface-popover: var(--cp-white); --cds-border: var(--cp-grey-300);
+    --yir-ty: var(--cp-blue-800); --yir-ly: var(--cp-grey-400); --yir-heading: var(--cp-blue-900);
+    background: var(--cp-grey-100); border-radius: 16px; padding: 0 clamp(16px, 3vw, 32px) clamp(16px, 3vw, 32px);
+    font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  }
+
+  .yir { --yir-max: 1180px; max-width: var(--yir-max); margin: 0 auto; font-family: var(--font-anthropic-sans); color: var(--color-fg); }
+  .yir-hero { background: linear-gradient(135deg, var(--cp-sunset-light), var(--cp-blue-300)); border-radius: 16px; padding: clamp(24px, 4vw, 44px); margin: 0 calc(-1 * clamp(16px, 3vw, 32px)) var(--cds-gap-xl); border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
+  .yir-eyebrow { font-size: var(--cds-font-size-caption); font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--cp-blue-700); margin: 0 0 var(--cds-gap-sm); }
+  .yir-title { font-weight: 700; letter-spacing: -.02em; color: var(--yir-heading); font-size: clamp(30px, 5vw, 48px); line-height: 1.08; margin: 0 0 var(--cds-gap-md); }
+  .yir-lede { font-size: clamp(17px, 2.2vw, 21px); line-height: 1.45; max-width: 52ch; margin: 0; }
+  .yir-lede b { font-weight: var(--cds-font-weight-medium); }
+  .yir-window { margin: var(--cds-gap-md) 0 0; font-size: var(--cds-font-size-caption); color: var(--cp-grey-600); }
+  .yir-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(160px, 45%), 1fr)); gap: var(--cds-gap-md); margin-bottom: var(--cds-gap-xl); }
+  .yir-card { background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: 12px; box-shadow: 0 1px 2px rgba(12, 34, 58, .04); padding: var(--cds-pad-lg); position: relative; }
+  .yir-tile-label { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); margin: 0 0 var(--cds-gap-xs); }
+  .yir-tile-value { font-weight: 700; letter-spacing: -.01em; color: var(--yir-heading); font-size: clamp(26px, 3.4vw, 34px); line-height: 1.1; font-variant-numeric: tabular-nums; margin: 0; }
+  .yir-tile-sub { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); margin: var(--cds-gap-xs) 0 0; font-variant-numeric: tabular-nums; }
+  .yir-delta { font-weight: 600; padding: 1px 6px; border-radius: 999px; background: var(--cp-grey-200); color: var(--cp-grey-600); }
+  .yir-delta.is-good { background: var(--cp-algae-light); color: var(--cp-ink); }
+  .yir-delta.is-bad { background: var(--cp-red-light); color: var(--cp-ink); }
+  .yir-section { margin: 0 0 var(--cds-gap-xl); scroll-margin-top: 16px; }
+  .yir-h2 { font-weight: 700; letter-spacing: -.01em; color: var(--yir-heading); font-size: var(--cds-font-size-title); margin: 0 0 var(--cds-gap-xs); }
+  .yir-note { color: var(--color-fg-muted); font-size: var(--cds-font-size-body); margin: 0 0 var(--cds-gap-md); max-width: 70ch; }
+  .yir-grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: var(--cds-gap-md); }
+  .yir-grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: var(--cds-gap-md); }
+  .yir-chart { position: relative; min-height: 260px; width: 100%; }
+  .yir-chart.is-short { min-height: 180px; }
+  .yir-chart svg { display: block; width: 100%; overflow: visible; }
+  .yir-chart .axis text { fill: var(--cds-text-secondary); font-size: var(--cds-font-size-caption); font-family: var(--font-anthropic-sans); }
+  .yir-chart .axis path, .yir-chart .axis line { stroke: var(--cds-chart-axis); }
+  .yir-chart .grid line { stroke: var(--cds-chart-grid); }
+  .yir-chart .grid path { display: none; }
+  .yir-legend { display: flex; gap: var(--cds-gap-md); flex-wrap: wrap; font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); margin: 0 0 var(--cds-gap-sm); }
+  .yir-legend span { display: inline-flex; align-items: center; gap: 6px; }
+  .yir-swatch { width: 10px; height: 10px; border-radius: 2px; display: inline-block; }
+  .yir-tip { position: absolute; pointer-events: none; background: var(--cds-surface-popover); border: 1px solid var(--cds-border); box-shadow: var(--cds-shadow-popover); border-radius: var(--cds-radius); padding: 8px 10px; font-size: var(--cds-font-size-caption); line-height: 1.4; white-space: nowrap; opacity: 0; transition: opacity .12s; z-index: 2; font-variant-numeric: tabular-nums; }
+  .yir-tip b { font-weight: var(--cds-font-weight-medium); }
+  .yir-callouts { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: var(--cds-gap-md); margin-top: var(--cds-gap-md); }
+  .yir-callout { border-left: 3px solid var(--color-border-line); padding: 2px 0 2px var(--cds-pad-md); }
+  .yir-callout.is-good { border-color: var(--cp-algae); }
+  .yir-callout.is-bad { border-color: var(--cp-sunset); }
+  .yir-callout { border-color: var(--cp-blue-500); }
+  .yir-callout p { margin: 0; }
+  .yir-callout .yir-tile-label { margin-bottom: 2px; }
+  .yir-callout-value { font-size: var(--cds-font-size-heading); font-weight: 600; color: var(--yir-heading); font-variant-numeric: tabular-nums; }
+  .yir-bars { display: grid; gap: 10px; }
+  .yir-bar-row { display: grid; grid-template-columns: minmax(110px, 30%) 1fr auto; align-items: center; gap: var(--cds-gap-sm); font-size: var(--cds-font-size-body); }
+  .yir-bar-row.has-chip { grid-template-columns: minmax(90px, 26%) 92px 1fr auto; }
+  .yir-bar-row.has-chip .yir-chip { justify-self: start; }
+  .yir-bar-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .yir-bar-track { height: 12px; background: var(--cp-grey-200); border-radius: 6px; overflow: hidden; }
+  .yir-bar-fill { height: 100%; border-radius: 6px; }
+  .yir-bar-val { font-variant-numeric: tabular-nums; text-align: right; min-width: 72px; }
+  .yir-chip { display: inline-block; font-size: var(--cds-font-size-caption); font-weight: var(--cds-font-weight-medium); padding: 2px 8px; border-radius: 999px; white-space: nowrap; border: 1px solid transparent; }
+  .yir-chip[data-call="Push"], .yir-chip[data-call="New winner"] { color: var(--cp-ink); background: var(--cp-algae-light); }
+  .yir-chip[data-call="Review"], .yir-chip[data-call="Gone quiet"] { color: var(--cp-ink); background: var(--cp-sunset-light); }
+  .yir-chip[data-call="Fix returns"] { color: var(--cp-ink); background: var(--cp-red-light); }
+  .yir-chip[data-call="Keep"], .yir-chip[data-call="New, watch"], .yir-chip[data-call="Too few to call"] { color: var(--cp-grey-600); background: var(--cp-grey-200); }
+  .yir-filters { display: flex; flex-wrap: wrap; gap: var(--cds-gap-xs); margin: 0 0 var(--cds-gap-md); }
+  .yir-filter { font: inherit; font-size: var(--cds-font-size-caption); padding: 4px 10px; border-radius: 999px; border: 1px solid var(--color-border-line); background: transparent; color: var(--color-fg); cursor: pointer; }
+  .yir-filter[aria-pressed="true"] { background: var(--cp-blue-800); color: var(--cp-white); border-color: var(--cp-blue-800); }
+  .yir-filter:hover { border-color: var(--cp-blue-700); }
+  .yir-table-wrap { overflow-x: auto; }
+  .yir-table { width: 100%; border-collapse: collapse; font-size: var(--cds-font-size-body); font-variant-numeric: tabular-nums; }
+  .yir-table th { text-align: left; font-weight: var(--cds-font-weight-medium); font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); padding: 8px 10px; border-bottom: 1px solid var(--color-border-line); white-space: nowrap; }
+  .yir-table td { padding: 9px 10px; border-bottom: 1px solid var(--color-border-line); }
+  .yir-table th.num, .yir-table td.num { text-align: right; }
+  .yir-table tr:last-child td { border-bottom: 0; }
+  .yir-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+  .yir-list li { display: flex; justify-content: space-between; gap: var(--cds-gap-sm); font-size: var(--cds-font-size-body); font-variant-numeric: tabular-nums; }
+  .yir-list .muted { color: var(--color-fg-muted); }
+  .yir-h3 { font-size: var(--cds-font-size-body); font-weight: var(--cds-font-weight-medium); margin: 0 0 var(--cds-gap-sm); }
+  .yir-ladder .yir-bar-row { grid-template-columns: minmax(110px, 26%) 1fr auto; }
+  .yir-error { color: var(--color-fg-muted); font-size: var(--cds-font-size-body); }
+  .yir-foot { color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); border-top: 1px solid var(--color-border-line); padding-top: var(--cds-pad-md); }
+  .yir-foot summary { cursor: pointer; }
+  .yir-foot dl { display: grid; grid-template-columns: max-content 1fr; gap: 6px 16px; margin: var(--cds-gap-sm) 0 0; }
+  .yir-foot dt { font-weight: var(--cds-font-weight-medium); color: var(--color-fg); }
+  .yir-foot dd { margin: 0; }
+  @media (prefers-reduced-motion: no-preference) {
+    .yir-bar-fill { transition: width var(--cds-dur-slow) var(--cds-ease-out); }
+  }
+  @media print { .yir-filters { display: none; } .yir-section { break-inside: avoid; } }
+</style>
+
+<div class="yir">
+
+  <header class="yir-hero" id="top">
+    <p class="yir-eyebrow">{{STORE_NAME}} · Shopify year in review</p>
+    <h1 class="yir-title">{{YEAR}}, in review</h1>
+    <p class="yir-lede">Net sales <b data-draw="lede-dir" class="dash-skeleton"></b> <b data-draw="lede-chg" data-source="yoy" data-field="change" data-where="metric=net_sales" class="dash-skeleton"></b> on the same dates last year, driven by <b data-draw="lede-driver" class="dash-skeleton"></b>.</p>
+    <p class="yir-window">This year: <span data-draw="win-ty" data-source="year" data-field="window_end" data-where="period=This year">—</span> · compared with the same dates in {{LAST_YEAR}}. Dates are when each sale or return was booked. Figures in {{CURRENCY}}.</p>
+  </header>
+
+  <section class="yir-tiles" id="headline">
+    <div class="yir-card" id="tile-net">
+      <p class="yir-tile-label">Net sales</p>
+      <p class="yir-tile-value" data-draw="tile-net" data-source="year" data-field="net_sales" data-where="period=This year" data-fetchpriority="high">—</p>
+      <p class="yir-tile-sub"><span class="yir-delta" data-draw="d-net" data-source="yoy" data-field="change" data-where="metric=net_sales">—</span> vs <span data-draw="ly-net" data-source="year" data-field="net_sales" data-where="period=Last year">—</span></p>
+    </div>
+    <div class="yir-card" id="tile-orders">
+      <p class="yir-tile-label">Orders</p>
+      <p class="yir-tile-value" data-draw="tile-orders" data-source="year" data-field="orders" data-where="period=This year">—</p>
+      <p class="yir-tile-sub"><span class="yir-delta" data-draw="d-orders" data-source="yoy" data-field="change" data-where="metric=orders">—</span> vs <span data-draw="ly-orders" data-source="year" data-field="orders" data-where="period=Last year">—</span></p>
+    </div>
+    <div class="yir-card" id="tile-aov">
+      <p class="yir-tile-label">Average order value</p>
+      <p class="yir-tile-value" data-draw="tile-aov" data-source="year" data-field="aov" data-where="period=This year">—</p>
+      <p class="yir-tile-sub"><span class="yir-delta" data-draw="d-aov" data-source="yoy" data-field="change" data-where="metric=aov">—</span> vs <span data-draw="ly-aov" data-source="year" data-field="aov" data-where="period=Last year">—</span></p>
+    </div>
+    <div class="yir-card" id="tile-new">
+      <p class="yir-tile-label">New customers</p>
+      <p class="yir-tile-value" data-draw="tile-new" data-source="year" data-field="new_customers" data-where="period=This year">—</p>
+      <p class="yir-tile-sub"><span class="yir-delta" data-draw="d-new" data-source="yoy" data-field="change" data-where="metric=new_customers">—</span> vs <span data-draw="ly-new" data-source="year" data-field="new_customers" data-where="period=Last year">—</span></p>
+    </div>
+  </section>
+
+  <section class="yir-section" id="months">
+    <h2 class="yir-h2">Month by month</h2>
+    <p class="yir-note">Net sales per month, this year against the same month last year. A month still in progress is cut at the same day in both years.</p>
+    <div class="yir-card">
+      <div class="yir-legend"><span><i class="yir-swatch" data-draw="sw-ty"></i>{{YEAR}}</span><span><i class="yir-swatch" data-draw="sw-ly"></i>{{LAST_YEAR}}</span></div>
+      <div class="yir-chart" data-draw="months-chart" data-source="months" id="months-chart"></div>
+    </div>
+    <div class="yir-callouts">
+      <div class="yir-callout is-good" id="best-month"><p class="yir-tile-label">Best month</p><p class="yir-callout-value"><span data-draw="best-name">—</span> · <span data-draw="best-val" data-source="month_extremes" data-field="net_sales" data-where="which=best">—</span></p></div>
+      <div class="yir-callout is-bad" id="worst-month"><p class="yir-tile-label">Weakest full month</p><p class="yir-callout-value"><span data-draw="worst-name">—</span> · <span data-draw="worst-val" data-source="month_extremes" data-field="net_sales" data-where="which=worst">—</span></p></div>
+      <div class="yir-callout" id="biggest-gain"><p class="yir-tile-label">Biggest gain on last year</p><p class="yir-callout-value"><span data-draw="gain-name">—</span> · <span data-draw="gain-val" data-source="month_extremes" data-field="change_amount" data-where="which=gain">—</span></p></div>
+    </div>
+  </section>
+
+  <section class="yir-section" id="products">
+    <h2 class="yir-h2">What sold</h2>
+    <p class="yir-note">Top products by net sales this year, with the call for next year. Units and returns are in the table below.</p>
+    <div class="yir-grid-2">
+      <div class="yir-card">
+        <h3 class="yir-h3">Best sellers by net sales</h3>
+        <div class="yir-bars" data-draw="top-products" data-source="products" id="top-products"></div>
+      </div>
+      <div class="yir-grid-3" style="grid-template-columns: 1fr;">
+        <div class="yir-card" id="risers">
+          <h3 class="yir-h3">Grew most on last year</h3>
+          <ul class="yir-list" data-draw="risers" data-source="products"></ul>
+        </div>
+        <div class="yir-card" id="fallers">
+          <h3 class="yir-h3">Fell most on last year</h3>
+          <ul class="yir-list" data-draw="fallers" data-source="products"></ul>
+        </div>
+        <div class="yir-card" id="new-products">
+          <h3 class="yir-h3">New this year</h3>
+          <ul class="yir-list" data-draw="new-products" data-source="products"></ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="yir-section" id="next-year">
+    <h2 class="yir-h2">Next year, product by product</h2>
+    <p class="yir-note">Push: up 20% or more. Review: down 20% or more. Fix returns: return rate over twice the store's. Gone quiet: no sale in the last 60 days, so check stock before dropping it. Too few to call: under 10 units.</p>
+    <div class="yir-filters" role="group" aria-label="Filter by call">
+      <button class="yir-filter" data-call-filter="" aria-pressed="true">All</button>
+      <button class="yir-filter" data-call-filter="Push" aria-pressed="false">Push</button>
+      <button class="yir-filter" data-call-filter="New winner" aria-pressed="false">New winner</button>
+      <button class="yir-filter" data-call-filter="Keep" aria-pressed="false">Keep</button>
+      <button class="yir-filter" data-call-filter="Review" aria-pressed="false">Review</button>
+      <button class="yir-filter" data-call-filter="Fix returns" aria-pressed="false">Fix returns</button>
+      <button class="yir-filter" data-call-filter="Gone quiet" aria-pressed="false">Gone quiet</button>
+    </div>
+    <div class="yir-card yir-table-wrap">
+      <table class="yir-table" data-source="products" data-row-key="product" id="calls-table">
+        <thead>
+          <tr>
+            <th data-field="product">Product</th>
+            <th data-field="next_year">Next year</th>
+            <th class="num" data-field="net_sales">Net sales</th>
+            <th class="num" data-field="change_share">vs last year</th>
+            <th class="num" data-field="units">Units</th>
+            <th class="num" data-field="return_rate">Return rate</th>
+            <th class="num" data-field="last_sale">Last sale</th>
+          </tr>
+        </thead>
+        <tbody data-draw="calls-rows"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- section:customers -->
+  <section class="yir-section" id="customers">
+    <h2 class="yir-h2">Customers</h2>
+    <p class="yir-note">New and returning are counted at the time of each order. The came-back share only counts first-time buyers with at least 90 days left to order again.</p>
+    <div class="yir-tiles" style="margin-bottom:0">
+      <div class="yir-card" id="c-new"><p class="yir-tile-label">New customers</p><p class="yir-tile-value" data-draw="c-new" data-source="customers" data-field="new_customers" data-row="0">—</p><p class="yir-tile-sub">of <span data-draw="c-all" data-source="customers" data-field="customers" data-row="0">—</span> who bought this year</p></div>
+      <div class="yir-card" id="c-back"><p class="yir-tile-label">New customers who came back</p><p class="yir-tile-value" data-draw="c-back" data-source="customers" data-field="came_back_share" data-row="0">—</p><p class="yir-tile-sub">of <span data-draw="c-cohort" data-source="customers" data-field="first_buyers_with_90_days" data-row="0">—</span> with 90+ days to do it</p></div>
+      <div class="yir-card" id="c-top"><p class="yir-tile-label">Sales from the top 10% of customers</p><p class="yir-tile-value" data-draw="c-top" data-source="customers" data-field="top_decile_share" data-row="0">—</p><p class="yir-tile-sub">of net sales from known customers</p></div>
+      <div class="yir-card" id="c-newshare"><p class="yir-tile-label">Sales from first orders</p><p class="yir-tile-value" data-draw="c-newshare" data-source="customers" data-field="new_customer_sales_share" data-row="0">—</p><p class="yir-tile-sub"><span data-draw="c-guest" data-source="customers" data-field="orders_without_customer" data-row="0">—</span> orders had no customer attached</p></div>
+    </div>
+  </section>
+  <!-- /section:customers -->
+
+  <!-- section:peak -->
+  <section class="yir-section" id="peak">
+    <h2 class="yir-h2">{{PEAK_LABEL}}</h2>
+    <p class="yir-note">Net sales per day around the peak, both years lined up on the same sale day.</p>
+    <div class="yir-grid-2">
+      <div class="yir-card">
+        <div class="yir-legend"><span><i class="yir-swatch" data-draw="sw-ty2"></i>{{YEAR}}</span><span><i class="yir-swatch" data-draw="sw-ly2"></i>{{LAST_YEAR}}</span></div>
+        <div class="yir-chart" data-draw="peak-chart" data-source="peak_days" id="peak-chart"></div>
+      </div>
+      <div class="yir-grid-3" style="grid-template-columns: 1fr 1fr; align-content: start;">
+        <div class="yir-card" id="p-net"><p class="yir-tile-label">Peak net sales</p><p class="yir-tile-value" data-draw="p-net" data-source="peak" data-field="peak_net_sales" data-where="period=This year">—</p><p class="yir-tile-sub">{{LAST_YEAR}}: <span data-draw="p-net-ly" data-source="peak" data-field="peak_net_sales" data-where="period=Last year">—</span></p></div>
+        <div class="yir-card" id="p-share"><p class="yir-tile-label">Share of the year</p><p class="yir-tile-value" data-draw="p-share" data-source="peak" data-field="peak_share" data-where="period=This year">—</p><p class="yir-tile-sub">{{LAST_YEAR}}: <span data-draw="p-share-ly" data-source="peak" data-field="peak_share" data-where="period=Last year">—</span></p></div>
+        <div class="yir-card" id="p-mult"><p class="yir-tile-label">A peak day vs an average day</p><p class="yir-tile-value" data-draw="p-mult" data-source="peak" data-field="peak_day_multiple" data-where="period=This year">—</p><p class="yir-tile-sub">{{LAST_YEAR}}: <span data-draw="p-mult-ly" data-source="peak" data-field="peak_day_multiple" data-where="period=Last year">—</span></p></div>
+        <div class="yir-card" id="p-orders"><p class="yir-tile-label">Peak orders</p><p class="yir-tile-value" data-draw="p-orders" data-source="peak" data-field="peak_orders" data-where="period=This year">—</p><p class="yir-tile-sub">{{LAST_YEAR}}: <span data-draw="p-orders-ly" data-source="peak" data-field="peak_orders" data-where="period=Last year">—</span></p></div>
+      </div>
+    </div>
+  </section>
+  <!-- /section:peak -->
+
+  <!-- section:reversals -->
+  <section class="yir-section" id="discounts-returns">
+    <h2 class="yir-h2">Discounts and returns</h2>
+    <p class="yir-note">Where gross sales went before they became net sales, and the products that come back most.</p>
+    <div class="yir-grid-2">
+      <div class="yir-card">
+        <h3 class="yir-h3">From gross to net, this year</h3>
+        <div class="yir-bars yir-ladder" data-draw="ladder" data-source="year"></div>
+      </div>
+      <div class="yir-card">
+        <h3 class="yir-h3">Highest return rates (5+ units back)</h3>
+        <ul class="yir-list" data-draw="returners" data-source="products"></ul>
+        <h3 class="yir-h3" style="margin-top: var(--cds-gap-md)">Reversals by type</h3>
+        <ul class="yir-list" data-draw="reasons" data-source="reversals"></ul>
+      </div>
+    </div>
+  </section>
+  <!-- /section:reversals -->
+
+  <!-- section:where -->
+  <section class="yir-section" id="where">
+    <h2 class="yir-h2">Where it sold</h2>
+    <p class="yir-note">Net sales this year by shipping country and by sales channel.</p>
+    <div class="yir-grid-2">
+      <div class="yir-card"><h3 class="yir-h3">Countries</h3><div class="yir-bars" data-draw="countries" data-source="where"></div></div>
+      <div class="yir-card"><h3 class="yir-h3">Sales channels</h3><div class="yir-bars" data-draw="channels" data-source="where"></div></div>
+    </div>
+  </section>
+  <!-- /section:where -->
+
+  <details class="yir-foot" id="definitions">
+    <summary>How these numbers are worked out</summary>
+    <dl>
+      <dt>Net sales</dt><dd>Gross sales minus discounts and reversals (returns, refunds, edits), as Shopify's sales report defines it. Excludes tax and shipping.</dd>
+      <dt>Orders</dt><dd>Distinct orders placed in the window. A refund of an older order doesn't count as an order.</dd>
+      <dt>Average order value</dt><dd>Gross sales minus discounts, divided by orders. Shopify's own definition.</dd>
+      <dt>Same dates</dt><dd>Last year is cut at the same day as this year, so a year still in progress is never compared with a full one.</dd>
+      <dt>New product</dt><dd>No sales at all last year. A product renamed during the year shows as two rows.</dd>
+      <dt>Source</dt><dd>Shopify orders with activities, read live through Coupler.io each time the page opens.</dd>
+    </dl>
+  </details>
+</div>
+
+<script>
+  // Shared helpers. Every drawing below reads through these.
+  window.YIR = (() => {
+    const cur = '{{CURRENCY}}';
+    const money = (v, short) => {
+      if (v == null || isNaN(v)) return '—';
+      const n = Number(v);
+      if (short && n === 0) return new Intl.NumberFormat(undefined, { style: 'currency', currency: cur, maximumFractionDigits: 0 }).format(0);
+      if (short && Math.abs(n) >= 1000) {
+        return new Intl.NumberFormat(undefined, { style: 'currency', currency: cur, notation: 'compact', maximumFractionDigits: 1 }).format(n);
+      }
+      return new Intl.NumberFormat(undefined, { style: 'currency', currency: cur, maximumFractionDigits: Math.abs(n) >= 1000 ? 0 : 2 }).format(n);
+    };
+    const int = (v) => (v == null || isNaN(v)) ? '—' : new Intl.NumberFormat().format(Math.round(Number(v)));
+    const pct = (v, digits = 1) => (v == null || isNaN(v)) ? '—' : (Number(v) * 100).toFixed(digits) + '%';
+    const signed = (v) => (v == null || isNaN(v)) ? '—' : (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(Number(v) * 100).toFixed(1) + '%';
+    const mult = (v) => (v == null || isNaN(v)) ? '—' : Number(v).toFixed(1) + '×';
+    const row = (id, key, value) => {
+      const d = dash.data(id);
+      if (d.status !== 'ok' || !Array.isArray(d.data)) return null;
+      return d.data.find((r) => String(r[key]) === value) || null;
+    };
+    const settle = (el, status) => { if (status !== 'loading') el.classList.remove('dash-skeleton'); };
+    const fill = (el, status, text) => {
+      settle(el, status);
+      el.textContent = status === 'ok' ? text : (status === 'error' ? 'Couldn’t load' : '—');
+    };
+    const date = (s) => {
+      if (!s) return '—';
+      const [y, m, d] = String(s).slice(0, 10).split('-').map(Number);
+      return d3.utcFormat('%-d %b %Y')(new Date(Date.UTC(y, m - 1, d)));
+    };
+    return { money, int, pct, signed, mult, row, fill, settle, date };
+  })();
+</script>
+
+<script>
+  // Calculations readers can check in Sources.
+  dash.calc('yoy', {
+    title: 'Change on last year',
+    description: 'This year against the same dates last year, for each headline figure.',
+    inputs: ['year'],
+    fn: (year) => {
+      const ty = year.find((r) => r.period === 'This year') || {};
+      const ly = year.find((r) => r.period === 'Last year') || {};
+      return ['net_sales', 'orders', 'aov', 'new_customers', 'gross_sales', 'discounts', 'reversals'].map((metric) => {
+        const a = Number(ty[metric]), b = Number(ly[metric]);
+        const ok = ly.last_year_complete !== false && b !== 0 && !isNaN(a) && !isNaN(b);
+        return { metric, this_year: a, last_year: b, change: ok ? Math.round(((a - b) / b) * 10000) / 10000 : null };
+      });
+    }
+  });
+
+  dash.calc('month_extremes', {
+    title: 'Best, weakest and most improved month',
+    description: 'From net sales by month. The weakest month skips a month still in progress.',
+    inputs: ['months'],
+    fn: (months) => {
+      const ty = months.filter((r) => r.period === 'This year');
+      const ly = months.filter((r) => r.period === 'Last year');
+      if (!ty.length) return [];
+      const full = ty.filter((r) => !r.partial);
+      const best = ty.reduce((a, b) => (Number(b.net_sales) > Number(a.net_sales) ? b : a));
+      const worst = (full.length ? full : ty).reduce((a, b) => (Number(b.net_sales) < Number(a.net_sales) ? b : a));
+      const gains = ty.map((r) => {
+        const l = ly.find((x) => x.month === r.month);
+        return { ...r, change_amount: Number(r.net_sales) - Number(l ? l.net_sales : 0) };
+      });
+      const gain = gains.reduce((a, b) => (b.change_amount > a.change_amount ? b : a));
+      return [
+        { which: 'best', month_name: best.month_name, net_sales: Number(best.net_sales), change_amount: null },
+        { which: 'worst', month_name: worst.month_name, net_sales: Number(worst.net_sales), change_amount: null },
+        { which: 'gain', month_name: gain.month_name, net_sales: Number(gain.net_sales), change_amount: Math.round(gain.change_amount * 100) / 100 }
+      ];
+    }
+  });
+</script>
+
+<script>
+  // Hero sentence and headline tiles.
+  const Y = window.YIR;
+
+  dash.draw('lede-dir', (el) => {
+    const c = Y.row('yoy', 'metric', 'net_sales');
+    const s = dash.data('yoy').status;
+    Y.fill(el, s, c && c.change != null ? (c.change >= 0 ? 'grew' : 'fell') : 'came in at');
+  });
+  dash.draw('lede-chg', (el) => {
+    const c = Y.row('yoy', 'metric', 'net_sales');
+    const s = dash.data('yoy').status;
+    Y.fill(el, s, c && c.change != null ? Y.signed(c.change).replace('+', '') : Y.money(c && c.this_year));
+  });
+  dash.draw('lede-driver', (el) => {
+    const s = dash.data('yoy').status;
+    const o = Y.row('yoy', 'metric', 'orders');
+    const a = Y.row('yoy', 'metric', 'aov');
+    const r = Y.row('yoy', 'metric', 'reversals');
+    const n = Y.row('yoy', 'metric', 'net_sales');
+    let text = 'a year with nothing to compare against yet';
+    if (o && a && o.change != null && a.change != null) {
+      const oc = o.change, ac = a.change;
+      if (r && n && r.change != null && n.change != null && r.change - n.change > 0.15) text = 'returns and refunds growing faster than sales';
+      else if (Math.abs(oc) >= Math.abs(ac) * 2) text = oc >= 0 ? 'more orders, at a similar order size' : 'fewer orders, at a similar order size';
+      else if (Math.abs(ac) >= Math.abs(oc) * 2) text = ac >= 0 ? 'bigger orders more than more of them' : 'smaller orders more than fewer of them';
+      else text = (oc >= 0 ? 'more orders' : 'fewer orders') + ' and ' + (ac >= 0 ? 'bigger ones' : 'smaller ones');
+    }
+    Y.fill(el, s, text);
+  });
+  dash.draw('win-ty', (el) => {
+    const t = Y.row('year', 'period', 'This year');
+    Y.fill(el, dash.data('year').status, t ? Y.date(t.window_start) + ' – ' + Y.date(t.window_end) : '—');
+  });
+
+  const tile = (name, field, fmt, period) => dash.draw(name, (el) => {
+    const r = Y.row('year', 'period', period);
+    Y.fill(el, dash.data('year').status, r ? fmt(r[field]) : '—');
+  });
+  const delta = (name, metric, goodWhenUp = true) => dash.draw(name, (el) => {
+    const r = Y.row('yoy', 'metric', metric);
+    const s = dash.data('yoy').status;
+    el.classList.remove('is-good', 'is-bad');
+    if (r && r.change != null && r.change !== 0) el.classList.add((r.change > 0) === goodWhenUp ? 'is-good' : 'is-bad');
+    Y.fill(el, s, r && r.change != null ? Y.signed(r.change) : 'no comparison');
+  });
+  tile('tile-net', 'net_sales', (v) => Y.money(v, true), 'This year');
+  tile('tile-orders', 'orders', Y.int, 'This year');
+  tile('tile-aov', 'aov', (v) => Y.money(v), 'This year');
+  tile('tile-new', 'new_customers', Y.int, 'This year');
+  tile('ly-net', 'net_sales', (v) => Y.money(v, true), 'Last year');
+  tile('ly-orders', 'orders', Y.int, 'Last year');
+  tile('ly-aov', 'aov', (v) => Y.money(v), 'Last year');
+  tile('ly-new', 'new_customers', Y.int, 'Last year');
+  delta('d-net', 'net_sales');
+  delta('d-orders', 'orders');
+  delta('d-aov', 'aov');
+  delta('d-new', 'new_customers');
+</script>
+
+<script>
+  // Month by month.
+  (() => {
+    const Y = window.YIR;
+    ['sw-ty', 'sw-ty2'].forEach((n) => dash.draw(n, (el) => { el.style.background = 'var(--yir-ty)'; }));
+    ['sw-ly', 'sw-ly2'].forEach((n) => dash.draw(n, (el) => { el.style.background = 'var(--yir-ly)'; }));
+
+    dash.draw('months-chart', (el) => {
+      const d = dash.data('months');
+      if (d.status !== 'ok') { el.replaceChildren(); if (d.status === 'error') { const p = document.createElement('p'); p.className = 'yir-error'; p.textContent = 'The monthly figures couldn’t load.'; el.append(p); } return; }
+      const rows = d.data.map((r) => ({ ...r, month: Number(r.month), net_sales: Number(r.net_sales) }));
+      const months = [...new Set(rows.map((r) => r.month))].sort((a, b) => a - b);
+      const name = (m) => (rows.find((r) => r.month === m) || {}).month_name || m;
+      const W = el.clientWidth || 600, H = 260, m = { t: 8, r: 8, b: 26, l: 56 };
+      const x0 = d3.scaleBand().domain(months).range([m.l, W - m.r]).padding(0.22);
+      const x1 = d3.scaleBand().domain(['Last year', 'This year']).range([0, x0.bandwidth()]).padding(0.08);
+      const y = d3.scaleLinear().domain([0, d3.max(rows, (r) => r.net_sales) || 1]).nice().range([H - m.b, m.t]);
+      el.replaceChildren();
+      const svg = d3.select(el).append('svg').attr('viewBox', `0 0 ${W} ${H}`).attr('height', H)
+        .attr('role', 'img').attr('aria-label', 'Net sales by month, this year and last year');
+      svg.append('g').attr('class', 'grid').attr('transform', `translate(${m.l},0)`)
+        .call(d3.axisLeft(y).ticks(4).tickSize(-(W - m.l - m.r)).tickFormat(''));
+      svg.append('g').attr('class', 'axis').attr('transform', `translate(${m.l},0)`)
+        .call(d3.axisLeft(y).ticks(4).tickFormat((v) => Y.money(v, true)).tickSizeOuter(0)).call((g) => g.select('.domain').remove());
+      svg.append('g').attr('class', 'axis').attr('transform', `translate(0,${H - m.b})`)
+        .call(d3.axisBottom(x0).tickFormat((mm) => {
+          const r = rows.find((q) => q.month === mm && q.period === 'This year');
+          const label = W < 560 ? String(name(mm)).slice(0, 1) : name(mm);
+          return label + (r && r.partial ? '*' : '');
+        }).tickSizeOuter(0));
+      const tip = d3.select(el).append('div').attr('class', 'yir-tip');
+      const g = svg.append('g').selectAll('g').data(months).join('g').attr('transform', (mm) => `translate(${x0(mm)},0)`);
+      g.selectAll('rect').data((mm) => ['Last year', 'This year'].map((p) => rows.find((r) => r.month === mm && r.period === p) || { month: mm, period: p, net_sales: 0 }))
+        .join('rect')
+        .attr('x', (r) => x1(r.period)).attr('width', x1.bandwidth())
+        .attr('y', (r) => y(r.net_sales)).attr('height', (r) => y(0) - y(r.net_sales))
+        .attr('rx', 3)
+        .style('fill', (r) => r.period === 'This year' ? 'var(--yir-ty)' : 'var(--yir-ly)');
+      g.append('rect').attr('width', x0.bandwidth()).attr('height', H - m.b - m.t).attr('y', m.t).attr('fill', 'transparent')
+        .on('pointerenter pointermove', (ev, mm) => {
+          const t = rows.find((r) => r.month === mm && r.period === 'This year');
+          const l = rows.find((r) => r.month === mm && r.period === 'Last year');
+          tip.html('');
+          tip.append('b').text(name(mm) + (t && t.partial ? ' (to date)' : ''));
+          tip.append('div').text('This year: ' + Y.money(t && t.net_sales) + ' · ' + Y.int(t && t.orders) + ' orders');
+          tip.append('div').text('Last year: ' + Y.money(l && l.net_sales) + ' · ' + Y.int(l && l.orders) + ' orders');
+          const [px] = d3.pointer(ev, el);
+          tip.style('left', Math.min(px + 12, el.clientWidth - 220) + 'px').style('top', '8px').style('opacity', 1);
+        })
+        .on('pointerleave', () => tip.style('opacity', 0));
+    });
+
+    const ext = (which, field, fmt, nameEl) => {
+      dash.draw(nameEl, (el) => { const r = Y.row('month_extremes', 'which', which); Y.fill(el, dash.data('month_extremes').status, r ? r.month_name : '—'); });
+      dash.draw(which === 'gain' ? 'gain-val' : which + '-val', (el) => { const r = Y.row('month_extremes', 'which', which); Y.fill(el, dash.data('month_extremes').status, r ? fmt(r[field]) : '—'); });
+    };
+    ext('best', 'net_sales', (v) => Y.money(v, true), 'best-name');
+    ext('worst', 'net_sales', (v) => Y.money(v, true), 'worst-name');
+    ext('gain', 'change_amount', (v) => (v >= 0 ? '+' : '−') + Y.money(Math.abs(v), true), 'gain-name');
+  })();
+</script>
+
+<script>
+  // Products and next-year calls.
+  (() => {
+    const Y = window.YIR;
+    const products = () => { const d = dash.data('products'); return d.status === 'ok' ? d.data.map((r) => ({ ...r, net_sales: Number(r.net_sales), net_sales_last_year: Number(r.net_sales_last_year), change_amount: Number(r.change_amount) })) : null; };
+    const empty = (el, msg) => { const p = document.createElement(el.tagName === 'UL' ? 'li' : 'p'); p.className = 'yir-error'; p.textContent = msg; el.replaceChildren(p); };
+    const chip = (call) => { const c = document.createElement('span'); c.className = 'yir-chip'; c.dataset.call = call; c.textContent = call; return c; };
+    const bar = (name, value, max, label, color, extra) => {
+      const row = document.createElement('div'); row.className = 'yir-bar-row';
+      const n = document.createElement('div'); n.className = 'yir-bar-name'; n.textContent = name; n.title = name;
+      const tr = document.createElement('div'); tr.className = 'yir-bar-track';
+      const f = document.createElement('div'); f.className = 'yir-bar-fill'; f.style.width = Math.max(0, (value / (max || 1)) * 100) + '%'; f.style.background = color;
+      tr.append(f);
+      const v = document.createElement('div'); v.className = 'yir-bar-val'; v.textContent = label;
+      row.append(n, tr, v);
+      if (extra) { const wrap = document.createElement('div'); wrap.style.gridColumn = '1 / -1'; wrap.style.marginTop = '-6px'; wrap.append(extra); row.append(wrap); }
+      return row;
+    };
+
+    dash.draw('top-products', (el) => {
+      const s = dash.data('products').status; const ps = products();
+      if (!ps) { if (s === 'error') empty(el, 'Products couldn’t load.'); else el.replaceChildren(); return; }
+      const top = ps.slice(0, 8); const rest = ps.slice(8);
+      const max = d3.max(top, (r) => r.net_sales);
+      el.replaceChildren(...top.map((r) => {
+        const row = bar(r.product, r.net_sales, max, Y.money(r.net_sales, true), 'var(--yir-ty)');
+        row.dataset.source = 'products'; row.dataset.field = 'net_sales'; row.dataset.where = 'product=' + encodeURIComponent(r.product);
+        row.classList.add('has-chip');
+        row.insertBefore(chip(r.next_year), row.querySelector('.yir-bar-track'));
+        return row;
+      }));
+      if (rest.length) {
+        const other = bar('Other (' + rest.length + ')', d3.sum(rest, (r) => r.net_sales), max, Y.money(d3.sum(rest, (r) => r.net_sales), true), 'var(--yir-ly)');
+        other.classList.add('has-chip'); other.insertBefore(document.createElement('span'), other.querySelector('.yir-bar-track'));
+        el.append(other);
+      }
+    });
+
+    const listOf = (name, pick, fmt) => dash.draw(name, (el) => {
+      const s = dash.data('products').status; const ps = products();
+      if (!ps) { if (s === 'error') empty(el, 'Couldn’t load.'); else el.replaceChildren(); return; }
+      const items = pick(ps);
+      if (!items.length) { empty(el, 'None this year.'); return; }
+      el.replaceChildren(...items.map((r) => {
+        const li = document.createElement('li');
+        const a = document.createElement('span'); a.textContent = r.product;
+        const b = document.createElement('span'); b.textContent = fmt(r); b.className = 'muted';
+        li.dataset.source = 'products'; li.dataset.field = 'change_amount'; li.dataset.where = 'product=' + encodeURIComponent(r.product);
+        li.append(a, b); return li;
+      }));
+    });
+    listOf('risers', (ps) => ps.filter((r) => r.is_new === false && r.change_amount > 0).sort((a, b) => b.change_amount - a.change_amount).slice(0, 5),
+      (r) => '+' + Y.money(r.change_amount, true) + (r.change_share != null ? ' (' + Y.signed(r.change_share) + ')' : ''));
+    listOf('fallers', (ps) => ps.filter((r) => r.change_amount < 0).sort((a, b) => a.change_amount - b.change_amount).slice(0, 5),
+      (r) => '−' + Y.money(Math.abs(r.change_amount), true) + (r.change_share != null ? ' (' + Y.signed(r.change_share) + ')' : ''));
+    listOf('new-products', (ps) => ps.filter((r) => r.is_new === true).slice(0, 5),
+      (r) => Y.money(r.net_sales, true) + ' · since ' + Y.date(r.first_sale));
+
+    let filter = '';
+    const buttons = () => document.querySelectorAll('[data-call-filter]');
+    buttons().forEach((b) => b.addEventListener('click', () => {
+      filter = b.dataset.callFilter;
+      buttons().forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+      dash.draw('calls-rows');
+    }));
+
+    dash.draw('calls-rows', (tb) => {
+      const s = dash.data('products').status; const ps = products();
+      if (!ps) {
+        tb.replaceChildren();
+        if (s === 'error') { const tr = tb.insertRow(); const td = tr.insertCell(); td.colSpan = 7; td.className = 'yir-error'; td.textContent = 'Products couldn’t load.'; }
+        return;
+      }
+      const rows = ps.filter((r) => !filter || r.next_year === filter);
+      tb.replaceChildren(...rows.map((r) => {
+        const tr = document.createElement('tr');
+        const td = (text, num) => { const c = document.createElement('td'); if (num) c.className = 'num'; if (text instanceof Node) c.append(text); else c.textContent = text; tr.append(c); };
+        td(r.product); td(chip(r.next_year)); td(Y.money(r.net_sales), true);
+        td(r.is_new ? 'new' : (r.change_share == null ? '—' : Y.signed(r.change_share)), true);
+        td(Y.int(r.units), true); td(r.return_rate == null ? '—' : Y.pct(r.return_rate), true); td(Y.date(r.last_sale), true);
+        return tr;
+      }));
+      if (!rows.length) { const tr = tb.insertRow(); const c = tr.insertCell(); c.colSpan = 7; c.className = 'yir-error'; c.textContent = 'No products with this call.'; }
+    });
+  })();
+</script>
+
+<script>
+  // Customers.
+  (() => {
+    const Y = window.YIR;
+    const c = (name, field, fmt) => dash.draw(name, (el) => {
+      const d = dash.data('customers');
+      Y.fill(el, d.status, d.status === 'ok' && d.data[0] ? fmt(d.data[0][field]) : '—');
+    });
+    c('c-new', 'new_customers', Y.int);
+    c('c-all', 'customers', Y.int);
+    c('c-back', 'came_back_share', (v) => Y.pct(v, 0));
+    c('c-cohort', 'first_buyers_with_90_days', Y.int);
+    c('c-top', 'top_decile_share', (v) => Y.pct(v, 0));
+    c('c-newshare', 'new_customer_sales_share', (v) => Y.pct(v, 0));
+    c('c-guest', 'orders_without_customer', Y.int);
+  })();
+</script>
+
+<script>
+  // Peak.
+  (() => {
+    const Y = window.YIR;
+    const p = (name, field, period, fmt) => dash.draw(name, (el) => {
+      const r = Y.row('peak', 'period', period);
+      const s = dash.data('peak').status;
+      if (r && r.ran === false) { Y.fill(el, s, 'not yet'); return; }
+      Y.fill(el, s, r ? fmt(r[field]) : '—');
+    });
+    p('p-net', 'peak_net_sales', 'This year', (v) => Y.money(v, true));
+    p('p-net-ly', 'peak_net_sales', 'Last year', (v) => Y.money(v, true));
+    p('p-share', 'peak_share', 'This year', (v) => Y.pct(v));
+    p('p-share-ly', 'peak_share', 'Last year', (v) => Y.pct(v));
+    p('p-mult', 'peak_day_multiple', 'This year', Y.mult);
+    p('p-mult-ly', 'peak_day_multiple', 'Last year', Y.mult);
+    p('p-orders', 'peak_orders', 'This year', Y.int);
+    p('p-orders-ly', 'peak_orders', 'Last year', Y.int);
+
+    dash.draw('peak-chart', (el) => {
+      const d = dash.data('peak_days');
+      if (d.status !== 'ok') { el.replaceChildren(); if (d.status === 'error') { const q = document.createElement('p'); q.className = 'yir-error'; q.textContent = 'The peak days couldn’t load.'; el.append(q); } return; }
+      const rows = d.data.map((r) => ({ ...r, x: Number(r.days_from_black_friday), v: Number(r.net_sales) }));
+      const W = el.clientWidth || 600, H = 260, m = { t: 10, r: 10, b: 28, l: 56 };
+      const x = d3.scaleLinear().domain(d3.extent(rows, (r) => r.x)).range([m.l, W - m.r]);
+      const y = d3.scaleLinear().domain([0, d3.max(rows, (r) => r.v) || 1]).nice().range([H - m.b, m.t]);
+      el.replaceChildren();
+      const svg = d3.select(el).append('svg').attr('viewBox', `0 0 ${W} ${H}`).attr('height', H)
+        .attr('role', 'img').attr('aria-label', 'Net sales per day around Black Friday, this year and last year');
+      svg.append('rect').attr('x', x(0)).attr('width', Math.max(0, x(3) - x(0))).attr('y', m.t).attr('height', H - m.b - m.t)
+        .style('fill', 'var(--cp-sunset-light)').style('opacity', 0.9);
+      svg.append('g').attr('class', 'grid').attr('transform', `translate(${m.l},0)`)
+        .call(d3.axisLeft(y).ticks(4).tickSize(-(W - m.l - m.r)).tickFormat(''));
+      svg.append('g').attr('class', 'axis').attr('transform', `translate(${m.l},0)`)
+        .call(d3.axisLeft(y).ticks(4).tickFormat((v) => Y.money(v, true)).tickSizeOuter(0)).call((g) => g.select('.domain').remove());
+      svg.append('g').attr('class', 'axis').attr('transform', `translate(0,${H - m.b})`)
+        .call(d3.axisBottom(x).ticks(Math.min(8, Math.floor(W / 70))).tickFormat((v) => v === 0 ? 'Black Friday' : (v > 0 ? '+' + v : v) + 'd').tickSizeOuter(0));
+      const line = d3.line().x((r) => x(r.x)).y((r) => y(r.v));
+      [['Last year', 'var(--yir-ly)'], ['This year', 'var(--yir-ty)']].forEach(([period, color]) => {
+        const pts = rows.filter((r) => r.period === period).sort((a, b) => a.x - b.x);
+        svg.append('path').datum(pts).attr('d', line).style('fill', 'none').style('stroke', color).style('stroke-width', period === 'This year' ? 2.5 : 2);
+      });
+      const tip = d3.select(el).append('div').attr('class', 'yir-tip');
+      const dot = svg.append('line').attr('y1', m.t).attr('y2', H - m.b).style('stroke', 'var(--cds-chart-reference)').style('opacity', 0);
+      svg.append('rect').attr('x', m.l).attr('y', m.t).attr('width', W - m.l - m.r).attr('height', H - m.t - m.b).attr('fill', 'transparent')
+        .on('pointermove', (ev) => {
+          const [px] = d3.pointer(ev); const k = Math.round(x.invert(px));
+          const t = rows.find((r) => r.x === k && r.period === 'This year');
+          const l = rows.find((r) => r.x === k && r.period === 'Last year');
+          dot.attr('x1', x(k)).attr('x2', x(k)).style('opacity', 1);
+          tip.html('');
+          tip.append('b').text(k === 0 ? 'Black Friday' : (k > 0 ? k + ' days after' : -k + ' days before'));
+          tip.append('div').text('This year: ' + (t ? Y.money(t.v) + ' (' + Y.date(t.day) + ')' : '—'));
+          tip.append('div').text('Last year: ' + (l ? Y.money(l.v) + ' (' + Y.date(l.day) + ')' : '—'));
+          tip.style('left', Math.min(x(k) + 12, el.clientWidth - 240) + 'px').style('top', '8px').style('opacity', 1);
+        })
+        .on('pointerleave', () => { tip.style('opacity', 0); dot.style('opacity', 0); });
+    });
+  })();
+</script>
+
+<script>
+  // Discounts, returns, where it sold.
+  (() => {
+    const Y = window.YIR;
+    const mkBar = (name, value, max, label, color) => {
+      const row = document.createElement('div'); row.className = 'yir-bar-row';
+      const n = document.createElement('div'); n.className = 'yir-bar-name'; n.textContent = name; n.title = name;
+      const tr = document.createElement('div'); tr.className = 'yir-bar-track';
+      const f = document.createElement('div'); f.className = 'yir-bar-fill'; f.style.width = Math.max(0, (value / (max || 1)) * 100) + '%'; f.style.background = color;
+      tr.append(f);
+      const v = document.createElement('div'); v.className = 'yir-bar-val'; v.textContent = label;
+      row.append(n, tr, v); return row;
+    };
+    const fail = (el, s, msg) => { el.replaceChildren(); if (s === 'error') { const p = document.createElement(el.tagName === 'UL' ? 'li' : 'p'); p.className = 'yir-error'; p.textContent = msg; el.append(p); } };
+
+    dash.draw('ladder', (el) => {
+      const s = dash.data('year').status; const r = Y.row('year', 'period', 'This year');
+      if (!r) { fail(el, s, 'Couldn’t load.'); return; }
+      const g = Number(r.gross_sales);
+      const steps = [
+        ['Gross sales', g, Y.money(g, true), 'var(--yir-ty)', 'gross_sales'],
+        ['Discounts', Number(r.discounts), '−' + Y.money(r.discounts, true) + ' · ' + Y.pct(r.discount_share), 'var(--yir-ly)', 'discounts'],
+        ['Returns and refunds', Number(r.reversals), '−' + Y.money(r.reversals, true), 'var(--cp-red)', 'reversals'],
+        ['Net sales', Number(r.net_sales), Y.money(r.net_sales, true), 'var(--yir-ty)', 'net_sales']
+      ];
+      el.replaceChildren(...steps.map(([n, v, l, c, f]) => {
+        const row = mkBar(n, v, g, l, c);
+        row.dataset.source = 'year'; row.dataset.field = f; row.dataset.where = 'period=This year';
+        return row;
+      }));
+    });
+
+    dash.draw('returners', (el) => {
+      const d = dash.data('products');
+      if (d.status !== 'ok') { fail(el, d.status, 'Couldn’t load.'); return; }
+      const rows = d.data.filter((r) => Number(r.units_returned) >= 5).sort((a, b) => Number(b.return_rate) - Number(a.return_rate)).slice(0, 5);
+      if (!rows.length) { const li = document.createElement('li'); li.className = 'muted'; li.textContent = 'No product had 5 or more units back.'; el.replaceChildren(li); return; }
+      const store = Number(d.data[0].store_return_rate);
+      el.replaceChildren(...rows.map((r) => {
+        const li = document.createElement('li');
+        li.dataset.source = 'products'; li.dataset.field = 'return_rate'; li.dataset.where = 'product=' + encodeURIComponent(r.product);
+        const a = document.createElement('span'); a.textContent = r.product;
+        const b = document.createElement('span'); b.className = 'muted';
+        b.textContent = Y.pct(r.return_rate) + ' · ' + Y.int(r.units_returned) + ' of ' + Y.int(Number(r.units) + Number(r.units_returned)) + (Number(r.return_rate) > 2 * store ? ' · over 2× store' : '');
+        li.append(a, b); return li;
+      }));
+    });
+
+    dash.draw('reasons', (el) => {
+      const d = dash.data('reversals');
+      if (d.status !== 'ok') { fail(el, d.status, 'Couldn’t load.'); return; }
+      if (!d.data.length) { const li = document.createElement('li'); li.className = 'muted'; li.textContent = 'No reversals this year.'; el.replaceChildren(li); return; }
+      const label = (s) => String(s).toLowerCase().replace(/_/g, ' ').replace(/^./, (c) => c.toUpperCase());
+      el.replaceChildren(...d.data.map((r) => {
+        const li = document.createElement('li');
+        li.dataset.source = 'reversals'; li.dataset.field = 'reversals'; li.dataset.where = 'reason=' + encodeURIComponent(r.reason);
+        const a = document.createElement('span'); a.textContent = label(r.reason);
+        const b = document.createElement('span'); b.className = 'muted'; b.textContent = Y.money(r.reversals, true) + ' · ' + Y.int(r.orders) + ' orders';
+        li.append(a, b); return li;
+      }));
+    });
+
+    const cut = (name, which) => dash.draw(name, (el) => {
+      const d = dash.data('where');
+      if (d.status !== 'ok') { fail(el, d.status, 'Couldn’t load.'); return; }
+      const rows = d.data.filter((r) => r.cut === which).map((r) => ({ ...r, v: Number(r.net_sales), l: Number(r.net_sales_last_year) }));
+      const top = rows.slice(0, 7); const rest = rows.slice(7);
+      const max = d3.max(top, (r) => r.v);
+      const pretty = (s) => which === 'Channel' ? ({ web: 'Online store', pos: 'Point of sale', shopify_draft_order: 'Draft orders' }[s] || s) : s;
+      el.replaceChildren(...top.map((r) => {
+        const ch = r.l ? (r.v - r.l) / r.l : null;
+        const row = mkBar(pretty(r.name), r.v, max, Y.money(r.v, true) + (ch != null ? '  ' + Y.signed(ch) : ''), 'var(--yir-ty)');
+        row.dataset.source = 'where'; row.dataset.field = 'net_sales'; row.dataset.where = 'cut=' + which + '&name=' + encodeURIComponent(r.name);
+        return row;
+      }));
+      if (rest.length) el.append(mkBar('Other (' + rest.length + ')', d3.sum(rest, (r) => r.v), max, Y.money(d3.sum(rest, (r) => r.v), true), 'var(--yir-ly)'));
+    });
+    cut('countries', 'Country');
+    cut('channels', 'Channel');
+  })();
+</script>
