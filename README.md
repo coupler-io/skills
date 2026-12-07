@@ -276,6 +276,7 @@ Seven Shopify-only skills in `ecommerce/shopify/`. Same shape as the ads packs â
 | [**shopify-discount-code-performance**](ecommerce/shopify/shopify-discount-code-performance/SKILL.md) | What each discount code and automatic discount costs, who uses it, and how deep a discount the store's margin can carry, with markdowns kept apart from discounts. |
 | [**shopify-refunds-and-returns-report**](ecommerce/shopify/shopify-refunds-and-returns-report/SKILL.md) | Which products and sizes come back, how much goes back on the shelf, and what refunds cost, with confirmed returns kept apart from refunds where nothing came back. |
 | [**shopify-sales-by-country-and-market**](ecommerce/shopify/shopify-sales-by-country-and-market/SKILL.md) | Which countries the store sells to, how each is growing, and which lose money to refunds or discounts, compared on a like-for-like tax basis. |
+| [**shopify-year-in-review**](ecommerce/shopify/shopify-year-in-review/SKILL.md) | How the year went against the same dates last year: which months, products and customers carried it, what the Black Friday peak was worth, and a call on every product for next year, in a live dashboard. |
 
 #### Klaviyo, Gorgias and Cin7 deep dives
 
@@ -366,7 +367,7 @@ Each business function is its own plugin, so you install only what you need. Ava
 | --- | --- |
 | `coupler-finance` | finance-analytics, + the 5 QuickBooks and 5 Xero deep dives |
 | `coupler-sales` | sales-analytics |
-| `coupler-ecommerce` | ecom-analytics, + the 7 Shopify, 3 Klaviyo, 1 Gorgias and 1 Cin7 deep dives |
+| `coupler-ecommerce` | ecom-analytics, + the 8 Shopify, 3 Klaviyo, 1 Gorgias and 1 Cin7 deep dives |
 | `coupler-marketing-ads` | marketing-analytics, ppc-analytics, + the 8 Google Ads, 11 Meta / Facebook Ads, 11 TikTok Ads, 11 Microsoft Ads, 10 LinkedIn Ads and 10 Amazon Ads deep dives, + the 5 Black Friday skills |
 | `coupler-seo-and-geo` | the 12 SEO skills, 4 Google Business Profile skills and 1 GEO skill |
 | `coupler-capability` | get-started, create-dataflow, google-ads-custom-gaql, generate-data-set-context, refine-prompt, report-generation |

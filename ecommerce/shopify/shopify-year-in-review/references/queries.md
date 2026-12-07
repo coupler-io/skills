@@ -6,16 +6,25 @@ self-contained, so each can be stored as its own live dashboard source and re-ru
 
 ## Before you use them
 
-**Column names.** The names below are the connector's default labels for the orders-with-activities
-entity. Read the schema first and swap in the store's own label wherever it differs. Never assume a
-label is right because it is written here. Only the `base` block names columns; nothing below it does,
-so a relabel is a one-block fix.
+**Column names.** The names below are the labels on a live Shopify Orders with activities dataset.
+Read the schema first and swap in the store's own label wherever it differs. Never assume a label is
+right because it is written here. Only the `base` block names columns; nothing below it does, so a
+relabel is a one-block fix.
+
+**A missing column never fails a query.** The prelude is shared by all eight queries, so one absent
+column would break every section. Replace it in `base` with `NULL` (`0` for a money or quantity
+column) under the same alias, and mark the section that needs it dead, as section C sets out. Total
+returns is the usual one: it isn't on every Orders with activities dataset.
+
+**Test orders.** If the dataset has a test-order flag (`test` by default), keep the `WHERE` line in
+`base`. If it has none, delete the line and say test orders may be included.
 
 **Tokens.** Replace before running:
 
 | Token | Value |
 |---|---|
 | `{{YEAR}}` | The year under review, e.g. `2026` |
+| `{{MIN_UNITS}}` | The units floor for a next-year call, agreed in section D (10 by default) |
 
 **Signs.** Some stores' data has discounts and reversals as negative numbers and some as positive.
 Every query takes the absolute value of their sums, and net sales is read from its own column rather
@@ -46,26 +55,27 @@ alone.
 -- prelude
 WITH base AS (
   SELECT
-    CAST("Activity: Happened at" AS DATE)              AS day,
-    "Order: Order id"                                   AS order_id,
+    CAST("Dimension: Report date" AS DATE)              AS day,
+    "Order: Order Id"                                   AS order_id,
     "Activity: Reason"                                  AS reason,
-    COALESCE("Gross sales", 0)                          AS gross,
-    COALESCE("Discounts", 0)                            AS discounts,
-    COALESCE("Net returns", 0)                          AS reversals,
-    COALESCE("Net sales", 0)                            AS net,
-    COALESCE("Taxes", 0)                                AS taxes,
+    COALESCE("Order: Gross sales", 0)                   AS gross,
+    COALESCE("Order: Discounts", 0)                     AS discounts,
+    COALESCE("Order: Returns", 0)                       AS reversals,
+    COALESCE("Order: Net sales", 0)                     AS net,
+    COALESCE("Order: Taxes", 0)                         AS taxes,
     COALESCE("Shipping charged", 0)                     AS shipping,
-    COALESCE("Total sales", 0)                          AS total,
+    COALESCE("Order: Total sales", 0)                   AS total,
     COALESCE("Total returns", 0)                        AS returned_value,
-    COALESCE("Net items sold", 0)                       AS items,
-    COALESCE("Quantity ordered", 0)                     AS qty_ordered,
+    COALESCE("Line items: Net items sold", 0)           AS items,
+    COALESCE("Line items: Quantity ordered", 0)         AS qty_ordered,
     COALESCE("Quantity returned", 0)                    AS qty_returned,
     "Line item: Variant product title"                  AS product,
-    "Customer: Customer id"                             AS customer,
+    "Customer: Customer Id"                             AS customer,
     "Customer journey summary: Customer order index"    AS order_index,
     "Shipping address: Country"                         AS country,
     "Order: Source"                                     AS channel
   FROM data
+  WHERE COALESCE(test, FALSE) = FALSE                   -- test orders out; delete if no flag
 ),
 w AS (
   SELECT
@@ -149,7 +159,7 @@ a product renamed during the year shows as two rows: say so if two rows look lik
 
 The call follows section F's rule, in this order (the first that applies wins):
 
-1. Under 10 units this year → `Too few to call`
+1. Under the floor this year (`{{MIN_UNITS}}`, 10 by default) → `Too few to call`
 2. No sale in the last 60 days of the window → `Gone quiet`
 3. 5+ units returned and a return rate over twice the store's → `Fix returns`
 4. New this year and in the top 10 by net sales → `New winner`
@@ -211,7 +221,7 @@ SELECT
   STRFTIME(last_sale, '%Y-%m-%d')                           AS last_sale,
   is_new,
   CASE
-    WHEN units_ty < 10                                                       THEN 'Too few to call'
+    WHEN units_ty < {{MIN_UNITS}}                                            THEN 'Too few to call'
     WHEN last_sale IS NULL OR last_sale < ty_end - 60                        THEN 'Gone quiet'
     WHEN returned_ty >= 5 AND return_rate > 2 * store_return_rate            THEN 'Fix returns'
     WHEN is_new AND rank_ty <= 10                                            THEN 'New winner'

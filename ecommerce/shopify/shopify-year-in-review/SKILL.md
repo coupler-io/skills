@@ -71,17 +71,19 @@ sales, discounts, net returns, net sales and total sales as columns, plus line-i
 the customer id and the customer order index. It is one row per line item or activity, not per order,
 so order-level money is never summed across its rows.
 
-**It has to reach back to 1 January last year.** Shopify sources are often set to a recent window
-(a few months, or "changed after" a recent date). If the data starts later, last year's figures are
-short and every comparison is wrong in the direction of good news. That side is one change away, not
-dead: offer to move the source's start date to 1 January of last year and refresh the data flow. Make
-the change and run the refresh only once the user agrees. If the refreshed data still starts late, the
-store has no older orders: report how far back it goes.
+**It has to reach back to 1 January last year.** Shopify sources are often set to a recent window.
+If the data starts later, last year's figures are short and every comparison is wrong in the direction
+of good news. That side is one change away, not dead. Orders with activities has one date filter,
+**Changed after date** (the Created after filter doesn't apply to it): offer to set it to 1 January of
+last year, or clear it, and refresh the data flow. Make the change and run the refresh only once the
+user agrees. If the refreshed data still starts late, the store has no older orders: report how far
+back it goes.
 
-**Read the schema and map the columns** onto the roles in `references/queries.md`. The labels there are
-the connector's defaults and a store's can differ. Check the sign of discounts and reversals and
+**Read the schema and map the columns** onto the roles in `references/queries.md`. The labels there come
+from a live Orders with activities dataset and a store's can differ. Check the sign of discounts and reversals and
 whether an orders measure holds counts or ids; the queries are written to survive either, but say what
-you found.
+you found. A column the store doesn't have goes into the queries as an empty value, so it kills its
+own section and nothing else.
 
 ## C. Coverage verdict — say this out loud before querying
 
@@ -89,12 +91,14 @@ you found.
 |---|---|---|
 | Activity date, order id, net sales | The year, months, orders | Nothing runs. Say so and stop |
 | Data from 1 January last year | Every this-year-vs-last comparison | Offer the start-date fix in B. Until then, this year only, no changes called |
-| Gross sales, discounts, net returns, total sales | The full ladder, discount and refund shares | Report net sales alone and name it |
+| Gross sales, discounts, net returns, total sales | The full ladder, discount share | Report net sales alone and name it |
+| Total returns | Refund share | Not on every dataset. Give reversals (net returns) ÷ gross sales instead and name it |
 | Product title on each line | Best sellers, risers, new products, next-year calls | The product section and the calls are dead |
 | Quantity ordered and returned | Return rate per product, the `Fix returns` call | Calls run without the returns test; say so |
 | Customer id and customer order index | New customers, came-back share, top 10% share | Customer section dead. **Don't substitute a lifetime order count** |
 | Activity reason | Returns split from refunds, edits and cancellations | Say the reversal figure mixes them |
 | Shipping country, order source | Where it sold (optional section) | Drop the section |
+| Test-order flag | Test orders excluded | Say they may be included |
 
 Say **"not checkable from this data"**, never imply a check ran clean when it didn't run.
 
@@ -111,7 +115,11 @@ on every figure that includes it.
 **The peak.** Black Friday to Cyber Monday by default (27–30 November 2026, 28 November–1 December
 2025). Ask once whether the store ran its own sale dates, and use them for both years if it did.
 
-These two are the only questions. Ask them in one message, together with the coverage verdict.
+**The floor for a call.** A product needs 10 units this year to get a next-year call. If no floor is
+saved for the dataset and most products sell fewer than 10 a year (a high-ticket store), suggest one
+from the data, the units of the median product, and say which.
+
+These three are the only questions. Ask them in one message, together with the coverage verdict.
 
 ## E. Compute
 
@@ -159,7 +167,7 @@ moved on one of three things:
 
 | Order | Condition | Call |
 |---|---|---|
-| 1 | Under 10 units this year | Too few to call |
+| 1 | Under the floor agreed in D (10 units by default) | Too few to call |
 | 2 | No sale in the last 60 days of the window | Gone quiet: check stock, or retire it |
 | 3 | 5+ units returned and return rate over twice the store's | Fix returns before pushing it |
 | 4 | New this year, top 10 by net sales | New winner |
@@ -233,9 +241,9 @@ Silent otherwise. One thing, named by what it contains and who it's for. Never b
 ## I. Save what you learned
 
 Write back to the dataset: the year reviewed and both windows, the column map, the sign convention,
-whether data reaches back far enough, the peak dates the store uses, the thresholds if the user changed
-them, the headline figures for both years and the product calls. Next January's run reads them as last
-year. Confirm before writing (it's shared state) in the closing block. **One closing ask.**
+whether data reaches back far enough, the peak dates the store uses, the units floor, the thresholds if
+the user changed them, the headline figures for both years and the product calls. Next January's run
+reads them as last year. Confirm before writing (it's shared state) in the closing block. **One closing ask.**
 
 ## Rules & Edge Cases
 

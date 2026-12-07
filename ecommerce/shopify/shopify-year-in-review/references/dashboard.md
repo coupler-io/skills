@@ -15,7 +15,7 @@ type is listed in this session, say so and stop at the chat answer; don't hand-b
 
 One live source per query in `references/queries.md`, with these ids. Each is a call on the
 Coupler.io connector, the same read you used in the chat: the workspace and dataset you picked, and the
-query text with `{{YEAR}}` filled in and the column map applied. They only read.
+query text with `{{YEAR}}` and `{{MIN_UNITS}}` filled in and the column map applied. They only read.
 
 | Id | Query | Title | Description |
 |---|---|---|---|
@@ -44,6 +44,7 @@ Take `assets/dashboard.html` and:
 | `{{STORE_NAME}}` | The store's name as the user calls it |
 | `{{YEAR}}` | The year under review |
 | `{{LAST_YEAR}}` | The year before |
+| `{{MIN_UNITS}}` | The units floor for a next-year call, as agreed in section D |
 | `{{CURRENCY}}` | The shop currency as a three-letter code, e.g. `USD` |
 | `{{PEAK_LABEL}}` | `Black Friday to Cyber Monday`, or the store's own sale name if it ran its own dates |
 
@@ -71,8 +72,8 @@ user asks for their own brand, change the `--cp-*` values at the top of the styl
 
 ## 4. Check, then hand over
 
-Read how the page ran. Fix what the run shows: usually a column the store labels differently, which
-breaks one source, not the page. A source that fails because the reader lacks access isn't a fault.
+Read how the page ran. Fix what the run shows: usually a column the store labels differently. The
+sources share one prelude, so a wrong label breaks all of them: fix it in `base` in every source. A source that fails because the reader lacks access isn't a fault.
 
 Hand over in three or four short sentences: what the page shows; that the current month is partial and
 the page extends itself until 31 December; that each query runs with the reader's own Coupler.io
