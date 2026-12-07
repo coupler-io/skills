@@ -86,7 +86,8 @@ number into the page's text.
 this year, grey for last year, the peach-to-blue wash behind the header, a brand palette for the
 channels and accent tints for the calls. The page keeps its own light ground in every reader theme,
 because the brand palette is defined for light only. If the user asks for their own brand, change
-the `--cp-*` values at the top of the styles and nothing else.
+the `--cp-*` values at the top of the styles and nothing else. In December and January the header also has snow and Fluffy, the
+Coupler.io mascot, in a Santa hat (the `festive` section). Fluffy hides on narrow screens.
 
 ## 4. Check, then hand over
 
