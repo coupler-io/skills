@@ -1,18 +1,34 @@
 <meta name='dash-one-writer'>
 <meta name='dash-form' content='dashboard'>
 <style>
+/* Coupler.io Marketing design system tokens. The page keeps its own light, on-brand ground in every reader theme. For the user's own brand, change the --cp-* values and nothing else. */
+.yr {
+  --cp-white:#ffffff; --cp-grey-100:#f8fafc; --cp-grey-200:#f1f4f9; --cp-grey-300:#e1e5f2; --cp-grey-400:#b7bed2;
+  --cp-grey-500:#767b8c; --cp-grey-600:#3e424f; --cp-ink:#181a20;
+  --cp-blue-300:#dbe8ff; --cp-blue-500:#8aaee1; --cp-blue-600:#4278b4; --cp-blue-700:#23548a; --cp-blue-800:#033652; --cp-blue-900:#0c223a;
+  --cp-sunset-light:#f9e4da; --cp-sunset:#fca379; --cp-algae-light:#c8f2d6; --cp-algae:#44b473; --cp-red-light:#ffbec5; --cp-red:#de707b;
+  --color-fg: var(--cp-ink); --color-fg-muted: var(--cp-grey-600); --color-bg: var(--cp-grey-100); --color-panel: var(--cp-white);
+  --color-border-line: var(--cp-grey-300); --color-ok: var(--cp-algae); --color-warn: var(--cp-sunset); --color-bad: var(--cp-red);
+  --cds-chart-grid: var(--cp-grey-300); --cds-chart-axis: var(--cp-grey-400); --cds-chart-muted: var(--cp-grey-400);
+  --cds-text-secondary: var(--cp-grey-600); --cds-surface-popover: var(--cp-white); --cds-border: var(--cp-grey-300);
+  --yr-heading: var(--cp-blue-900); --yr-this: var(--cp-blue-800);
+  --yr-c1: var(--cp-blue-800); --yr-c2: var(--cp-sunset); --yr-c3: var(--cp-blue-500); --yr-c4: var(--cp-algae);
+  --yr-c5: var(--cp-blue-600); --yr-c6: var(--cp-red); --yr-c7: var(--cp-grey-500);
+  background: var(--cp-grey-100); border-radius: 16px; padding: 0 clamp(16px, 3vw, 32px) clamp(16px, 3vw, 32px);
+}
+.yr-hero { background: linear-gradient(135deg, var(--cp-sunset-light), var(--cp-blue-300)); border-radius: 16px 16px 0 0; padding: clamp(24px, 4vw, 44px); margin: 0 calc(-1 * clamp(16px, 3vw, 32px)); }
 .yr { display:flex; flex-direction:column; gap: var(--cds-gap-xl); font-family: var(--font-anthropic-sans); color: var(--color-fg); }
-.yr-kicker { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); text-transform: uppercase; letter-spacing: .07em; margin: 0 0 var(--cds-gap-xs); }
-.yr-h1 { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: clamp(30px, 5vw, 46px); line-height: 1.05; margin: 0 0 var(--cds-gap-sm); }
+.yr-kicker { font-size: var(--cds-font-size-caption); font-weight: 700; color: var(--cp-blue-700); text-transform: uppercase; letter-spacing: .1em; margin: 0 0 var(--cds-gap-xs); }
+.yr-h1 { font-weight: 700; letter-spacing: -.02em; color: var(--yr-heading); font-size: clamp(30px, 5vw, 46px); line-height: 1.05; margin: 0 0 var(--cds-gap-sm); }
 .yr-meta { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); margin: 0; }
 .yr-lede { font-size: var(--cds-font-size-heading); line-height: 1.5; max-width: 64ch; margin: var(--cds-gap-md) 0 0; }
 .yr-lede b { font-weight: var(--cds-font-weight-medium); font-variant-numeric: tabular-nums; }
 .yr-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: var(--cds-gap-md); }
-.yr-card { background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: var(--cds-pad-lg); min-width: 0; }
+.yr-card { background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: 12px; box-shadow: 0 1px 2px rgba(12, 34, 58, .04); padding: var(--cds-pad-lg); min-width: 0; }
 .yr-label { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); margin: 0; }
-.yr-value { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: var(--cds-font-size-title); font-size: 34px; line-height: 1.15; margin: var(--cds-gap-xs) 0; font-variant-numeric: tabular-nums; }
+.yr-value { font-weight: 700; letter-spacing: -.01em; color: var(--yr-heading); font-size: var(--cds-font-size-title); font-size: 34px; line-height: 1.15; margin: var(--cds-gap-xs) 0; font-variant-numeric: tabular-nums; }
 .yr-sub { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); margin: 0; line-height: 1.45; }
-.yr-sec h2 { font-size: var(--cds-font-size-title); font-weight: var(--cds-font-weight-medium); margin: 0 0 var(--cds-gap-xs); }
+.yr-sec h2 { font-size: var(--cds-font-size-title); font-weight: 700; letter-spacing: -.01em; color: var(--yr-heading); margin: 0 0 var(--cds-gap-xs); }
 .yr-note { font-size: var(--cds-font-size-body); color: var(--color-fg-muted); margin: 0 0 var(--cds-gap-md); max-width: 72ch; line-height: 1.5; }
 .yr-chart { position: relative; min-height: 280px; }
 .yr-chart.yr-short { min-height: 200px; }
@@ -32,10 +48,10 @@
 .yr-table .l { text-align: left; }
 .yr-table td.wrap { white-space: normal; min-width: 220px; color: var(--color-fg-muted); }
 .yr-table td .yr-sw { margin-right: 6px; vertical-align: baseline; }
-.yr-pill { display: inline-block; padding: 1px 9px; border-radius: 999px; font-size: var(--cds-font-size-caption); font-weight: var(--cds-font-weight-medium); border: 1px solid currentColor; }
-.v-grow { color: var(--color-ok); } .v-keep { color: var(--color-fg); } .v-fix { color: var(--color-warn); } .v-cut { color: var(--color-bad); } .v-off { color: var(--color-fg-muted); }
+.yr-pill { display: inline-block; padding: 1px 9px; border-radius: 999px; font-size: var(--cds-font-size-caption); font-weight: var(--cds-font-weight-medium); }
+.v-grow { color: var(--cp-ink); background: var(--cp-algae-light); } .v-keep { color: var(--cp-grey-600); background: var(--cp-grey-200); } .v-fix { color: var(--cp-ink); background: var(--cp-sunset-light); } .v-cut { color: var(--cp-ink); background: var(--cp-red-light); } .v-off { color: var(--cp-grey-500); background: var(--cp-grey-200); }
 .yr-two { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: var(--cds-gap-lg); }
-.yr-big { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: 30px; margin: var(--cds-gap-xs) 0; font-variant-numeric: tabular-nums; }
+.yr-big { font-weight: 700; color: var(--yr-heading); font-size: 30px; margin: var(--cds-gap-xs) 0; font-variant-numeric: tabular-nums; }
 .yr-bar { height: 8px; border-radius: 4px; background: var(--cds-chart-grid); overflow: hidden; margin: var(--cds-gap-sm) 0; }
 .yr-bar > span { display: block; height: 100%; border-radius: 4px; }
 .yr-dl { display: grid; grid-template-columns: auto auto; justify-content: space-between; gap: 4px var(--cds-gap-md); font-size: var(--cds-font-size-body); margin: var(--cds-gap-sm) 0 0; font-variant-numeric: tabular-nums; }
@@ -51,7 +67,7 @@
 <div class='yr' data-read lang='en'>
 
 <!-- section:header (always) -->
-<header id='top'>
+<header class='yr-hero' id='top'>
   <p class='yr-kicker'>{{KICKER}} · Paid ads year in review</p>
   <h1 class='yr-h1'>{{YEAR}} in paid ads</h1>
   <p class='yr-meta'>Jan 1 – <span data-draw='val' data-source='summary' data-field='period_end' data-row='0' data-fmt='date' class='dash-skeleton'></span>, {{YEAR}} · numbers as each ad platform reports them · {{RESULTS}} are never added across platforms</p>
@@ -285,6 +301,7 @@
 
 <script>
 window.YR = (function () {
+  var PAL = ['var(--yr-c1)', 'var(--yr-c2)', 'var(--yr-c3)', 'var(--yr-c4)', 'var(--yr-c5)', 'var(--yr-c6)', 'var(--yr-c7)'];
   function isNum(v) { return v !== null && v !== undefined && v !== '' && !isNaN(+v); }
   function order() {
     var d = dash.data('channels');
@@ -293,7 +310,7 @@ window.YR = (function () {
   function color(ch) {
     var o = order(), i = o.indexOf(ch);
     if (i < 0) { i = o.length + (String(ch).length % 3); }
-    return dash.colors[i % dash.colors.length];
+    return PAL[i % PAL.length];
   }
   function sortCh(list) {
     var o = order();
@@ -490,10 +507,10 @@ dash.draw('sharebar', function (el) {
   if (d.status !== 'ok') { el.style.width = '0%'; return; }
   var row = YR.rowOf(el, d.data);
   el.style.width = (row ? Math.max(0, Math.min(100, +row[el.dataset.field] || 0)) : 0) + '%';
-  el.style.background = el.dataset.where.indexOf('Brand') >= 0 ? dash.colors[0] : 'var(--cds-chart-muted)';
+  el.style.background = el.dataset.where.indexOf('Brand') >= 0 ? 'var(--yr-this)' : 'var(--cds-chart-muted)';
 });
 
-document.querySelectorAll('.yr-sw-this').forEach(function (s) { s.style.background = dash.colors[0]; });
+document.querySelectorAll('.yr-sw-this').forEach(function (s) { s.style.background = 'var(--yr-this)'; });
 
 dash.draw('legend', function (el) {
   var d = dash.data('monthly');
@@ -617,7 +634,7 @@ dash.draw('yoyline', function (el) {
   svg.append('g').attr('class', 'yr-grid').attr('transform', 'translate(' + M.l + ',0)').call(d3.axisLeft(y).ticks(4).tickSize(-(W - M.l - M.r)).tickFormat('')).call(function (g) { g.select('.domain').remove(); });
   svg.append('g').attr('transform', 'translate(' + M.l + ',0)').call(d3.axisLeft(y).ticks(4).tickFormat(function (v) { return YR.fmt('short', v); })).call(function (g) { g.select('.domain').remove(); g.selectAll('line').remove(); });
   svg.append('g').attr('transform', 'translate(0,' + (H - M.b) + ')').call(d3.axisBottom(x).tickSizeOuter(0).tickFormat(function (m) { return YR.mon('{{YEAR}}-' + m, narrow); }));
-  [['spend_prev', 'var(--cds-chart-muted)'], ['spend_this', dash.colors[0]]].forEach(function (s) {
+  [['spend_prev', 'var(--cds-chart-muted)'], ['spend_this', 'var(--yr-this)']].forEach(function (s) {
     var line = d3.line().defined(function (r) { return YR.isNum(r[s[0]]); }).x(function (r) { return x(r.month); }).y(function (r) { return y(+r[s[0]]); });
     svg.append('path').datum(rows).attr('d', line).style('fill', 'none').style('stroke', s[1]).style('stroke-width', 2);
     svg.append('g').selectAll('circle').data(rows.filter(function (r) { return YR.isNum(r[s[0]]); })).join('circle')

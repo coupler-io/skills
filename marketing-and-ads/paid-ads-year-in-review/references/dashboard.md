@@ -81,6 +81,12 @@ Replace every `{{…}}` in the page. None may remain.
 Words the data decides (who leads, what rose) are drawn by the page from its sources. Never type a
 number into the page's text.
 
+**The look is Coupler.io's.** Colors come from the Coupler.io Marketing design system: brand navy for
+this year, grey for last year, the peach-to-blue wash behind the header, a brand palette for the
+channels and accent tints for the calls. The page keeps its own light ground in every reader theme,
+because the brand palette is defined for light only. If the user asks for their own brand, change
+the `--cp-*` values at the top of the styles and nothing else.
+
 ## 4. Check, then hand over
 
 After saving, check the page with the dashboard type's own check and fix what it reports. Then
