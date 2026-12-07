@@ -57,7 +57,7 @@ Take `assets/dashboard.html` and:
 | `peak` | The window ends before this year's peak, or the store had no sale period |
 | `reversals` | No reversal columns |
 | `where` | No shipping country and no order source |
-| `festive` | The review isn't made in December or January, or the user doesn't want it. Also take `is-festive` off the header |
+| `festive` | The review isn't made in December or January, or the user doesn't want it. It appears five times (the header and four section headings): remove every one, and take `is-festive` off the header |
 
 The headline, months, products and next-year table always stay; without product titles the run was an
 early exit and there is no dashboard.
@@ -70,7 +70,8 @@ check them, and every figure is marked to its source. Don't restyle it per store
 this year, grey for last year, the peach-to-blue wash, accent tints for the calls). The page keeps its
 own light ground in every reader theme, because the brand palette is defined for light only. If the
 user asks for their own brand, change the `--cp-*` values at the top of the styles and nothing else. In December and January the header also has snow and Fluffy, the
-Coupler.io mascot, in a Santa hat (the `festive` section). Fluffy hides on narrow screens.
+Coupler.io mascot, in a Santa hat, with four more Christmas Fluffys (reindeer, elf, beanie, earmuffs) beside section
+headings (the `festive` section). They hide on narrow screens.
 
 ## 4. Check, then hand over
 
