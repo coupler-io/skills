@@ -308,6 +308,7 @@ Shared building blocks. Compose these with any domain skill above.
 | --- | --- |
 | [**humanizer-remove-ai-writing-patterns**](utilities/humanizer-remove-ai-writing-patterns-remove-ai-writing-patterns/SKILL.md) | Rewrites AI-generated text to remove detectable patterns and add human voice. Also available as the `/humanize` slash command. |
 | [**coupler-io-live-dashboard**](utilities/coupler-io-live-dashboard/SKILL.md) | Builds a live Cowork artifact — a persistent, re-openable HTML widget backed by a Coupler.io dataflow that auto-refreshes (live dashboards, daily-check pages, data explorers). |
+| [**google-calendar-year-in-review**](utilities/google-calendar-year-in-review/SKILL.md) | Shows how a year of calls added up (hours, busiest months and slots, the people you meet most) and which recurring meetings to keep, trim or drop next year. Ends in a live dashboard. Google Calendar only. |
 
 ---
 
@@ -370,7 +371,7 @@ Each business function is its own plugin, so you install only what you need. Ava
 | `coupler-marketing-ads` | marketing-analytics, ppc-analytics, + the 8 Google Ads, 11 Meta / Facebook Ads, 11 TikTok Ads, 11 Microsoft Ads, 10 LinkedIn Ads and 10 Amazon Ads deep dives, + the 5 Black Friday skills |
 | `coupler-seo-and-geo` | the 12 SEO skills, 4 Google Business Profile skills and 1 GEO skill |
 | `coupler-capability` | get-started, create-dataflow, google-ads-custom-gaql, generate-data-set-context, refine-prompt, report-generation |
-| `coupler-utilities` | coupler-io-live-dashboard |
+| `coupler-utilities` | coupler-io-live-dashboard, google-calendar-year-in-review |
 | `humanizer` | humanizer-remove-ai-writing-patterns (+ `/humanize` command) |
 
 Plugin skills are namespaced by their plugin, so they can be invoked explicitly as `/coupler-finance:finance-analytics`. Most of them are model-invoked too — Claude reaches for them when the request matches their description. If the install summary says `Run /reload-plugins to activate.`, run that.
