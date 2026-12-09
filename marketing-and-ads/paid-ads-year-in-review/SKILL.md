@@ -108,7 +108,7 @@ Ask these in the same message as the verdict, each with a default so the user ca
 1. **What counts as a result?** Signups, leads, purchases, revenue. Default: the conversion column the
    platforms share most. If platforms name it differently, map each one and show the mapping.
 2. **Target cost per result.** Default: none. Without one, the reference is the median cost per
-   result of the channels that reach the floor in question 3. The dashboard says so.
+   result of the channels that reach the floor in question 3 and are still running. The dashboard says so.
 3. **Fewest results for a call.** A channel with fewer results in the year gets "Too few results to
    call". Default 10. Where results are rare and high-value (demos, enterprise leads), suggest a
    lower floor from the channels' own counts and say why. Save the floor the user confirms (I).
@@ -164,7 +164,8 @@ columns. Never work a figure or a call out by hand.
 
 **The call per channel** is the `channels` query's `call` column. It applies these rules in this
 order. *T* is the user's target cost per result. Without one it is the median cost per result of the
-channels with at least the floor of results. A channel with two results can't move it. The query
+channels with at least the floor of results that spent in the last 30 days. A channel with two
+results or one that stopped can't move it. The query
 returns T as `reference_cpr`.
 
 | Condition | Call |
@@ -393,10 +394,12 @@ c AS (
     COUNT(DISTINCT campaign) AS campaigns
   FROM y GROUP BY channel
 ),
-ref AS (  -- T: the target, or the median over channels at or above the results floor only
-  SELECT COALESCE(CAST({{TARGET}} AS DOUBLE), median(cpr) FILTER (WHERE results >= {{MIN_RESULTS}})) AS t,
-         MAX(last_day) AS data_end
-  FROM c
+e AS (SELECT MAX(last_day) AS data_end FROM c),
+ref AS (  -- T: the target, or the median over live channels at or above the results floor only
+  SELECT COALESCE(CAST({{TARGET}} AS DOUBLE),
+           median(c.cpr) FILTER (WHERE c.results >= {{MIN_RESULTS}} AND e.data_end - c.last_day <= 30)) AS t,
+         e.data_end
+  FROM c, e GROUP BY e.data_end
 ),
 v AS (
   SELECT c.*, ref.t, ref.data_end - c.last_day AS idle_days,
