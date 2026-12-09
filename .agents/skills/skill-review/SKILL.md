@@ -2,7 +2,7 @@
 name: skill-review
 description: "Use this skill when reviewing a Coupler.io skill before merge, auditing an existing one, or checking a pack of skills for accuracy. Triggers include: 'review this skill', 'check this SKILL.md', 'is this skill accurate', 'review PR #N in the skills repo', 'audit the <platform> pack', or any request to check what a skill claims about a Coupler.io connector or an ad platform. Checks factual accuracy against live tools and repo conventions; it does not judge domain expertise."
 metadata:
-  version: 1.2.0
+  version: 1.3.0
   category: utilities
   sources: []
 ---
@@ -29,6 +29,7 @@ You review Coupler.io skills for claims that are wrong, unactionable, or contrad
 | Can this user add the connector at all? | `access.level` and `feature_flag` in the connector's config |
 | Platform behaviour (budgets, attribution, metric definitions) | The platform's own docs, fetched and read. Never memory |
 | Has this platform rule been checked before, and what value do other skills use? | `.agents/skills/platform-rules/registry.md`. Start here, then check the source if the row is older than the change you suspect |
+| What reaches the model over the MCP? | Only the SKILL.md body: `coupler-io-web/app/services/agent_skills/github/fetch_prompt_service.rb`. Files beside it reach plugin installs only. Over 50,000 characters, Claude Code saves the result to a file (item 14) |
 
 When two sources disagree, the live tool wins over config, config wins over the knowledge base, and the knowledge base wins over the skill under review. Record the disagreement — a KB page that contradicts the product is its own bug worth reporting.
 
@@ -147,12 +148,30 @@ The opposite failure, and the one a thorough reviewer commits. A true fact that 
 
 Before proposing an addition, ask what output changes if it is absent. If the answer is nothing, drop it.
 
+### 14. Instructions outside SKILL.md, and page code inside it
+
+"Run the queries in `references/queries.md`." "Build the dashboard from `assets/dashboard.html`." Over the Coupler.io MCP, a skill is its SKILL.md body and nothing else: `get-skill` returns the file with its frontmatter stripped (`coupler-io-web/app/services/agent_skills/github/fetch_prompt_service.rb`), and no tool serves `references/`, `assets/` or `scripts/`. Those folders reach the model only in a plugin install, where the whole skill folder is on disk. In claude.ai, ChatGPT and every other MCP client, the pointer leads nowhere and the model writes its own version of whatever the file held.
+
+That is worst where the file holds the work review checks most closely. #51, #52 and #53 put every query in `references/queries.md`, so the rebuilt rates, the same-dates comparison and the recurrence expansion all ran only for plugin users. `marketing-analytics` and `coupler-io-live-dashboard` already ship the same way on main.
+
+Grep SKILL.md for `references/`, `assets/` and `scripts/`. For each pointer, ask what an MCP-only run does without the file:
+
+- **It changes the numbers or the steps** (queries, column mappings, call rules, setup steps): move it into SKILL.md. This is not an item 13 addition. The text already runs; it just runs only where the folder is on disk.
+- **It's rendering code** (a dashboard page's HTML, CSS and JS): don't move it in, and don't leave it in a folder either. Replace it with a description of the page: each section and when to keep or drop it, which query feeds it, its chart type, and what its text may say. Add a check that compares a few numbers on the page against the chat answer. Building the page is the client's job, and its own instructions teach it.
+- **Anything else a working answer can do without** (sample files): it can stay in its folder, as long as SKILL.md says what to deliver without it.
+
+**Logic belongs in the queries, not on the page.** When the page is described rather than shipped, each run writes its own page code. So a call, a reference value or a threshold check computed in page script comes out slightly different each time, and that difference is a wrong answer. Compute every number and every call in SQL, so the page only shows columns and the chat answer and the page read the same values. What's left to vary between runs is layout and styling.
+
+Inlining the page isn't the fix. #51, #52 and #53 moved their pages into SKILL.md, which brought them to 59–95k characters. Claude Code saves any MCP result over 50,000 characters to a file instead of showing it. The pages also hard-coded Claude's dashboard runtime (`dash.calc`, `dash.data`), which only Claude has and which changes on Anthropic's schedule, not ours.
+
+Remove the folder half of this entry when `get-skill` can serve a skill's other files. The rendering-code half stays either way.
+
 ## Workflow
 
 1. **Scope.** Name what you are reviewing and what you are not. If it is a pack, say how many files you read in full versus grepped.
 2. **Inventory the claims.** Grep for definite assertions — "cannot", "never", "has no", "is not", units, numbers, time windows — plus every coverage or capability table.
 3. **Source each one** against the table above. Live tools first.
-4. **Walk the thirteen defects** against the file.
+4. **Walk the fourteen defects** against the file.
 5. **Check conventions and wiring** — items 10, 11 and 12.
 6. **Update the registry.** Add new platform rules, or the skill's name to existing rows, as part of the review (item 6).
 7. **Report.** Tag each finding Fact, Inference or Assumption, and say which claims you could not verify and what would settle them. A finding you cannot source is reported as unsourced, not as wrong.
