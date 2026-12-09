@@ -29,7 +29,7 @@ You review Coupler.io skills for claims that are wrong, unactionable, or contrad
 | Can this user add the connector at all? | `access.level` and `feature_flag` in the connector's config |
 | Platform behaviour (budgets, attribution, metric definitions) | The platform's own docs, fetched and read. Never memory |
 | Has this platform rule been checked before, and what value do other skills use? | `.agents/skills/platform-rules/registry.md`. Start here, then check the source if the row is older than the change you suspect |
-| What reaches the model over the MCP? | Only the SKILL.md body: `coupler-io-web/app/services/agent_skills/github/fetch_prompt_service.rb`. Files beside it reach plugin installs only. Over 50,000 characters, Claude Code saves the result to a file (item 14) |
+| What reaches the model over the MCP? | Only the SKILL.md body. Files beside it reach plugin installs only. Over 50,000 characters, Claude Code saves the result to a file (item 14) |
 
 When two sources disagree, the live tool wins over config, config wins over the knowledge base, and the knowledge base wins over the skill under review. Record the disagreement — a KB page that contradicts the product is its own bug worth reporting.
 
@@ -150,7 +150,7 @@ Before proposing an addition, ask what output changes if it is absent. If the an
 
 ### 14. Instructions outside SKILL.md, and page code inside it
 
-"Run the queries in `references/queries.md`." "Build the dashboard from `assets/dashboard.html`." Over the Coupler.io MCP, a skill is its SKILL.md body and nothing else: `get-skill` returns the file with its frontmatter stripped (`coupler-io-web/app/services/agent_skills/github/fetch_prompt_service.rb`), and no tool serves `references/`, `assets/` or `scripts/`. Those folders reach the model only in a plugin install, where the whole skill folder is on disk. In claude.ai, ChatGPT and every other MCP client, the pointer leads nowhere and the model writes its own version of whatever the file held.
+"Run the queries in `references/queries.md`." "Build the dashboard from `assets/dashboard.html`." Over the Coupler.io MCP, a skill is its SKILL.md body and nothing else. Nothing serves `references/`, `assets/` or `scripts/`. Those folders reach the model only in a plugin install, where the whole skill folder is on disk. In claude.ai, ChatGPT and every other MCP client, the pointer leads nowhere and the model writes its own version of whatever the file held.
 
 That is worst where the file holds the work review checks most closely. A skill whose queries sit in `references/queries.md` gets its verified SQL only in plugin installs. Every other client improvises its own.
 
