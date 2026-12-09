@@ -152,7 +152,7 @@ Before proposing an addition, ask what output changes if it is absent. If the an
 
 "Run the queries in `references/queries.md`." "Build the dashboard from `assets/dashboard.html`." Over the Coupler.io MCP, a skill is its SKILL.md body and nothing else: `get-skill` returns the file with its frontmatter stripped (`coupler-io-web/app/services/agent_skills/github/fetch_prompt_service.rb`), and no tool serves `references/`, `assets/` or `scripts/`. Those folders reach the model only in a plugin install, where the whole skill folder is on disk. In claude.ai, ChatGPT and every other MCP client, the pointer leads nowhere and the model writes its own version of whatever the file held.
 
-That is worst where the file holds the work review checks most closely. #51, #52 and #53 put every query in `references/queries.md`, so the rebuilt rates, the same-dates comparison and the recurrence expansion all ran only for plugin users. `marketing-analytics` and `coupler-io-live-dashboard` already ship the same way on main.
+That is worst where the file holds the work review checks most closely. A skill whose queries sit in `references/queries.md` gets its verified SQL only in plugin installs. Every other client improvises its own.
 
 Grep SKILL.md for `references/`, `assets/` and `scripts/`. For each pointer, ask what an MCP-only run does without the file:
 
@@ -162,7 +162,7 @@ Grep SKILL.md for `references/`, `assets/` and `scripts/`. For each pointer, ask
 
 **Logic belongs in the queries, not on the page.** When the page is described rather than shipped, each run writes its own page code. So a call, a reference value or a threshold check computed in page script comes out slightly different each time, and that difference is a wrong answer. Compute every number and every call in SQL, so the page only shows columns and the chat answer and the page read the same values. What's left to vary between runs is layout and styling.
 
-Inlining the page isn't the fix. #51, #52 and #53 moved their pages into SKILL.md, which brought them to 59–95k characters. Claude Code saves any MCP result over 50,000 characters to a file instead of showing it. The pages also hard-coded Claude's dashboard runtime (`dash.calc`, `dash.data`), which only Claude has and which changes on Anthropic's schedule, not ours.
+Moving the page into SKILL.md isn't the fix. A full page easily pushes SKILL.md past 50,000 characters, and Claude Code saves any MCP result over that to a file instead of showing it. The page also hard-codes one client's dashboard runtime, which no other client has and which changes on that vendor's schedule, not ours.
 
 Remove the folder half of this entry when `get-skill` can serve a skill's other files. The rendering-code half stays either way.
 
