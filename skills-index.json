@@ -984,6 +984,34 @@
       "description": "Use for \"how are my Microsoft Shopping campaigns doing\", \"which products sell on Bing\", \"which products should I stop advertising on Microsoft Ads\", \"why aren't my products showing on Bing\", \"what's my ROAS by product on Microsoft Ads\", \"which Bing product searches should I add as negatives\", or \"are my Bing product groups set up right\" — even when the user only says \"Bing Shopping\" or \"product ads\". Microsoft Ads (Bing) only, for accounts running Shopping or product ads."
     },
     {
+      "name": "paid-ads-year-in-review",
+      "path": "marketing-and-ads/paid-ads-year-in-review",
+      "category": "marketing-and-ads",
+      "sources": [
+        "Google Ads",
+        "Facebook Ads (Meta Ads)",
+        "Instagram Ads",
+        "LinkedIn Ads",
+        "TikTok Ads",
+        "Microsoft Ads (Bing Ads)",
+        "Amazon Ads",
+        "Apple Search Ads",
+        "Pinterest Ads",
+        "Snapchat Ads",
+        "X (Twitter) Ads",
+        "Reddit ads",
+        "Quora Ads",
+        "Spotify Ads",
+        "StackAdapt",
+        "Taboola",
+        "Outbrain Amplify",
+        "ChatGPT Ads"
+      ],
+      "title": "Paid Ads Year in Review",
+      "short_description": "Shows how each ad channel did this year, month by month, and which ones to grow, fix or cut next year.",
+      "description": "Use for \"how did our ads do this year\", \"year in review for our ad channels\", \"2026 ads wrap-up\", \"which channels should we keep next year\", \"where did our ad budget go this year\", \"ads recap for the board\", \"annual PPC report\", or \"this year vs last year across our ad platforms\" — even when the user never says \"year in review\". Covers every ad platform the user has connected to Coupler.io, and ends in a shareable dashboard plus a keep, grow, fix or cut call per channel for next year."
+    },
+    {
       "name": "ppc-analytics",
       "path": "marketing-and-ads/ppc-analytics",
       "category": "marketing-and-ads",
