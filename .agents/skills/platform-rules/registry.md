@@ -65,6 +65,12 @@ marks a use in an open PR that isn't on main yet.
 |---|---|---|---|---|---|---|
 | black-friday-dates | Black Friday and Cyber Monday | 2025: Black Friday 28 Nov, Cyber Monday 1 Dec. 2026: 27 Nov and 30 Nov. Black Friday is the day after the fourth Thursday of November (US Thanksgiving). **Update every year** | Calendar | 2026-10-28 | Verified | #41 `black-friday-last-year-report`, `black-friday-ads-readiness-check`, `black-friday-ad-spend-on-low-stock-products`, `black-friday-ads-and-sales-report` ("27 Nov", "28 Nov") |
 
+## Google Workspace
+
+| ID | Rule | Value | Source | Checked | Status | Used in |
+|---|---|---|---|---|---|---|
+| google-calendar-updatedmin-limit | Whether Google Calendar accepts an old `updatedMin` on events list | It can refuse it with 410 Gone, reason `updatedMinTooLongAgo`. Quote: "The requested minimum modification time lies too far in the past." No age limit is published. The events list page says only that the default is no filter | https://developers.google.com/workspace/calendar/api/guides/errors; https://developers.google.com/calendar/api/v3/reference/events/list | 2026-12-09 | Verified | #53 `google-calendar-year-in-review` ("lies too far in the past") |
+
 ## Unchecked
 
 Found in skills on main. Never checked against a source, or checked without the source recorded.

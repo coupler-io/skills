@@ -5,7 +5,7 @@
   },
   "metadata": {
     "description": "Coupler.io-authored Claude Code skills and plugins for business analytics by function (finance, sales, ecommerce, marketing & ads, SEO & GEO) plus shared capability skills and utilities",
-    "version": "1.14.0"
+    "version": "1.15.0"
   },
   "plugins": [
     {
@@ -188,6 +188,7 @@
       "category": "productivity",
       "skills": [
         "./utilities/coupler-io-live-dashboard",
+        "./utilities/google-calendar-year-in-review",
         "./utilities/humanizer-remove-ai-writing-patterns-remove-ai-writing-patterns"
       ]
     }
