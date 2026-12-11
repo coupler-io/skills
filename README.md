@@ -2,6 +2,14 @@
 
 Ready-to-use AI agent skills for marketing, PPC, sales, finance, ecommerce, and business reporting. Coupler.io skills give AI assistants repeatable analytics workflows backed by live data from your Coupler.io workspace through the Coupler.io MCP server. Use them to analyze campaign performance, sales pipelines, financial metrics, ecommerce data, generate reports, investigate anomalies, and turn business data into actionable insights.
 
+## New: Year in review skills
+
+Three skills for looking back on the year and planning the next one. Each reads your live data and ends in a dashboard you can share:
+
+- [**shopify-year-in-review**](ecommerce/shopify/shopify-year-in-review/SKILL.md): how your store did against last year, which months, products and customers carried it, and what to push or drop next year.
+- [**google-calendar-year-in-review**](utilities/google-calendar-year-in-review/SKILL.md): how many hours went into calls, who you met most, the slot that's never free, and which recurring meetings to keep, trim or drop.
+- [**paid-ads-year-in-review**](marketing-and-ads/paid-ads-year-in-review/SKILL.md): spend and results by month across every connected ad platform, and a grow, keep, fix or cut call per channel for next year.
+
 ## Contents
 
 - [What can you do](#what-can-you-do-with-couplerio-skills)
