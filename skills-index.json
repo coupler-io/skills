@@ -1380,6 +1380,17 @@
       "description": "Build a live Cowork artifact (persistent HTML widget) backed by a Coupler.io dataflow. Use this skill whenever the user wants a live dashboard, persistent widget, daily-check page, or interactive explorer over Coupler.io data — including phrases like \"live artifact for Coupler\", \"Coupler dashboard widget\", \"build a widget over a Coupler dataset\", \"Coupler.io live dashboard\", \"build a daily dashboard from a Coupler dataflow\", or any time they ask to render Coupler data in a re-openable view that auto-refreshes. Triggers even when the user does not say \"skill\" or \"artifact\" but describes the same outcome (e.g. \"I want a page I can check every morning that pulls my Coupler data\")."
     },
     {
+      "name": "google-calendar-year-in-review",
+      "path": "utilities/google-calendar-year-in-review",
+      "category": "utilities",
+      "sources": [
+        "Google Calendar"
+      ],
+      "title": "Google Calendar Year in Review",
+      "short_description": "Shows how your year of calls added up and which recurring meetings to keep, trim or drop next year.",
+      "description": "Use for \"my year in calls\", \"how much time did I spend in meetings this year\", \"calendar year in review\", \"who do I talk to most\", \"when am I always busy\", \"which recurring meetings should I drop\", \"Google Calendar wrapped\", or any end-of-year look back at someone's own calendar, even when the user never says \"review\". Covers call hours, top meetings, the slot that is never free, top people and which recurring meetings to keep, trim or drop. Google Calendar only."
+    },
+    {
       "name": "humanizer-remove-ai-writing-patterns",
       "path": "utilities/humanizer-remove-ai-writing-patterns",
       "category": "utilities",
