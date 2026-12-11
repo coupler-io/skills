@@ -346,7 +346,7 @@ expanded AS (
     timezone(o.event_tz, o.d + CAST(o.local_start AS TIME)) + (o.end_ts - o.start_ts) AS end_ts
   FROM occurrences o
   WHERE (o.cnt IS NULL OR o.n_occ <= o.cnt)
-    AND NOT list_contains(o.exdays, o.d)
+    AND NOT coalesce(list_contains(o.exdays, o.d), false)  -- exdays is NULL when a series has no EXDATE
 ),
 -- Drop occurrences that were moved or cancelled: those come back as their own rows.
 kept AS (
@@ -617,6 +617,7 @@ LIMIT 20
 ### 3. Checks before trusting the numbers
 
 - **Expansion worked:** the saved table has more call rows than the events dataset has rows with a video link. If it has about the same, series were not expanded: check the repeat rule column is present.
+- **Every series made it:** count the distinct series ids in the saved table, and the events dataset's rows that have a repeat rule, a Meet link or conference name, and a status other than cancelled. The two should be close. If the saved table has clearly fewer, series were dropped in the expansion: name a few missing ones and check their repeat rules before going on.
 - **Window is whole:** the earliest call is in early January. A first call in the last few weeks means the "updated since" filter is still set (section B, step 2).
 - **Timezone:** the earliest start and latest end look like the user's working hours. A 05:00 start usually means the wrong timezone.
 
