@@ -208,6 +208,17 @@
       "description": "Use for Shopify store questions like \"how did the store do last month\", \"why did our store revenue drop\", \"what's our store's average order value\", \"how many orders did the shop take last week\", \"what's our store's refund rate\", or a weekly or monthly trading check on the shop — even when the user never says \"performance\". Use when the decision is whether store revenue moved and which of orders, order size or returns moved it. Shopify only."
     },
     {
+      "name": "shopify-year-in-review",
+      "path": "ecommerce/shopify/shopify-year-in-review",
+      "category": "ecommerce",
+      "sources": [
+        "Shopify"
+      ],
+      "title": "Shopify Year in Review",
+      "short_description": "Shows how your Shopify year went against last year, which products and months carried it, and what to push or drop next year.",
+      "description": "Use for \"how did the store do this year\", \"Shopify year in review\", \"what were our best sellers this year\", \"what was our best month\", \"how does this year compare to last year\", \"how many new customers did we get this year\", \"how big was Black Friday for us this year\", \"year-end store report\", or \"what should we push or drop next year\" — even when the user never says \"review\". Use at the end of a year or in January, when the decision is what to repeat, fix or drop next year. Shopify only."
+    },
+    {
       "name": "finance-analytics",
       "path": "finance/finance-analytics",
       "category": "finance",
