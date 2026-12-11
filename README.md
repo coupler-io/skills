@@ -67,6 +67,7 @@ Skills are organized by business function - Finance, Sales, Ecommerce, Marketing
 | --- | --- |
 | [**marketing-analytics**](marketing-and-ads/marketing-analytics/SKILL.md) | Marketing performance — campaign analysis, cross-channel comparison, anomaly detection. Covers paid, organic, email, and social. |
 | [**ppc-analytics**](marketing-and-ads/ppc-analytics/SKILL.md) | Paid-ads (PPC) performance — per-platform funnel traces, efficiency-first comparison (ranked on CPA/ROAS), budget pacing, ad-fatigue checks, and honest attribution (never blends conversions across platforms; offers an independent-source cross-check and blended CAC). Facebook + Google Ads first-class. |
+| [**paid-ads-year-in-review**](marketing-and-ads/paid-ads-year-in-review/SKILL.md) | The year across every connected ad platform — spend by month and channel, what each channel bought, best and worst months, top and wasted campaigns, this year vs last, the peak period, and a grow, keep, fix or cut call per channel for next year. Delivered as a live dashboard. |
 
 #### Google Ads deep dives
 
@@ -368,7 +369,7 @@ Each business function is its own plugin, so you install only what you need. Ava
 | `coupler-finance` | finance-analytics, + the 5 QuickBooks and 5 Xero deep dives |
 | `coupler-sales` | sales-analytics |
 | `coupler-ecommerce` | ecom-analytics, + the 8 Shopify, 3 Klaviyo, 1 Gorgias and 1 Cin7 deep dives |
-| `coupler-marketing-ads` | marketing-analytics, ppc-analytics, + the 8 Google Ads, 11 Meta / Facebook Ads, 11 TikTok Ads, 11 Microsoft Ads, 10 LinkedIn Ads and 10 Amazon Ads deep dives, + the 5 Black Friday skills |
+| `coupler-marketing-ads` | marketing-analytics, ppc-analytics, paid-ads-year-in-review, + the 8 Google Ads, 11 Meta / Facebook Ads, 11 TikTok Ads, 11 Microsoft Ads, 10 LinkedIn Ads and 10 Amazon Ads deep dives, + the 5 Black Friday skills |
 | `coupler-seo-and-geo` | the 12 SEO skills, 4 Google Business Profile skills and 1 GEO skill |
 | `coupler-capability` | get-started, create-dataflow, google-ads-custom-gaql, generate-data-set-context, refine-prompt, report-generation |
 | `coupler-utilities` | coupler-io-live-dashboard |
@@ -376,7 +377,7 @@ Each business function is its own plugin, so you install only what you need. Ava
 
 Plugin skills are namespaced by their plugin, so they can be invoked explicitly as `/coupler-finance:finance-analytics`. Most of them are model-invoked too — Claude reaches for them when the request matches their description. If the install summary says `Run /reload-plugins to activate.`, run that.
 
-**Install only the plugin you need.** Every skill's description stays in context for the whole session, so a plugin's cost scales with how many skills it carries. `coupler-marketing-ads` bundles 68 and adds roughly 13k tokens to every session; the single-skill plugins add a few hundred. Check any plugin before installing it:
+**Install only the plugin you need.** Every skill's description stays in context for the whole session, so a plugin's cost scales with how many skills it carries. `coupler-marketing-ads` bundles 69 and adds roughly 13k tokens to every session; the single-skill plugins add a few hundred. Check any plugin before installing it:
 
 ```
 claude plugin details coupler-marketing-ads@coupler-io-skills
