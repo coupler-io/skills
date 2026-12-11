@@ -107,8 +107,8 @@ State these in one block with the coverage verdict; change one only if the user 
   and would understate the last day.
 - **A call.** A timed event with a video link that the user didn't decline, 8 hours or shorter.
   All-day events, focus time, working-location and out-of-office events are not calls. Neither is
-  travel: an event with "flight", "train" or "travel" as a word in its title, because Google
-  Calendar can add a Meet link to any event, a flight included. An event with no attendee list
+  travel: an event with "flight", "train" or "travel" as a word in its title, even when it carries
+  a video link. An event with no attendee list
   counts as accepted (the user made it for themselves).
 - **A workday.** Monday to Friday, 8 hours long, minus days away. A day away is a day touched by
   an out-of-office event of 4 hours or more: vacation, sick leave, a trip. Shorter out-of-office
@@ -415,7 +415,7 @@ cal AS (
 invites AS (
   SELECT c.* FROM cal c, w
   WHERE c.kind = 'call' AND CAST(c.local_start AS DATE) BETWEEN w.win_start AND w.win_end
-    -- Travel with an auto-added Meet link is not a call.
+    -- Travel is not a call, even with a video link.
     AND NOT regexp_matches(lower(c.title), '\b(flight|train|travel)\b')
 ),
 calls AS (SELECT * FROM invites WHERE my_answer <> 'declined')
