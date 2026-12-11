@@ -53,6 +53,7 @@
         "./ecommerce/shopify/shopify-discount-code-performance",
         "./ecommerce/shopify/shopify-refunds-and-returns-report",
         "./ecommerce/shopify/shopify-sales-by-country-and-market",
+        "./ecommerce/shopify/shopify-year-in-review",
         "./ecommerce/klaviyo/klaviyo-flow-performance-vs-benchmarks",
         "./ecommerce/klaviyo/klaviyo-email-deliverability-check",
         "./ecommerce/klaviyo/klaviyo-revenue-share-of-shopify-sales",
@@ -69,6 +70,7 @@
       "skills": [
         "./marketing-and-ads/marketing-analytics",
         "./marketing-and-ads/ppc-analytics",
+        "./marketing-and-ads/paid-ads-year-in-review",
         "./marketing-and-ads/google-ads/google-ads-performance-report",
         "./marketing-and-ads/google-ads/google-ads-wasted-spend-and-scaling",
         "./marketing-and-ads/google-ads/google-ads-keyword-and-quality-score-analysis",
