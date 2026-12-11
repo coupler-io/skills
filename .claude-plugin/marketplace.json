@@ -5,7 +5,7 @@
   },
   "metadata": {
     "description": "Coupler.io-authored Claude Code skills and plugins for business analytics by function (finance, sales, ecommerce, marketing & ads, SEO & GEO) plus shared capability skills and utilities",
-    "version": "1.13.0"
+    "version": "1.14.0"
   },
   "plugins": [
     {
@@ -53,6 +53,7 @@
         "./ecommerce/shopify/shopify-discount-code-performance",
         "./ecommerce/shopify/shopify-refunds-and-returns-report",
         "./ecommerce/shopify/shopify-sales-by-country-and-market",
+        "./ecommerce/shopify/shopify-year-in-review",
         "./ecommerce/klaviyo/klaviyo-flow-performance-vs-benchmarks",
         "./ecommerce/klaviyo/klaviyo-email-deliverability-check",
         "./ecommerce/klaviyo/klaviyo-revenue-share-of-shopify-sales",
