@@ -106,12 +106,15 @@ State these in one block with the coverage verdict; change one only if the user 
 - **Window.** 1 January to yesterday, or to 31 December once the year is over. Today is partial
   and would understate the last day.
 - **A call.** A timed event with a video link that the user didn't decline, 8 hours or shorter.
-  All-day events, focus time, working-location and out-of-office events are not calls. An event
-  with no attendee list counts as accepted (the user made it for themselves).
-- **A workday.** Monday to Friday, minus days covered by an out-of-office event, 8 hours long.
-  Public holidays without an out-of-office event still count as workdays; say so. Any
-  out-of-office event takes out the whole day it touches, even a one-hour block for a doctor's
-  visit. Say so if the calendar has many short ones.
+  All-day events, focus time, working-location and out-of-office events are not calls. Neither is
+  travel: an event with "flight", "train" or "travel" as a word in its title, even when it carries
+  a video link. An event with no attendee list
+  counts as accepted (the user made it for themselves).
+- **A workday.** Monday to Friday, 8 hours long, minus days away. A day away is a day touched by
+  an out-of-office event of 4 hours or more: vacation, sick leave, a trip. Shorter out-of-office
+  events (lunch, a doctor's visit) and out-of-office events with "focus" in the title leave the
+  day in. Many people book lunch as out-of-office every day; counting those would leave no
+  workdays at all. Public holidays without an out-of-office event still count as workdays; say so.
 - **Hours are summed per invite.** Two accepted calls at the same time both count. The double-booked
   count says how often that happened.
 
@@ -412,6 +415,8 @@ cal AS (
 invites AS (
   SELECT c.* FROM cal c, w
   WHERE c.kind = 'call' AND CAST(c.local_start AS DATE) BETWEEN w.win_start AND w.win_end
+    -- Travel is not a call, even with a video link.
+    AND NOT regexp_matches(lower(c.title), '\b(flight|train|travel)\b')
 ),
 calls AS (SELECT * FROM invites WHERE my_answer <> 'declined')
 ```
@@ -426,9 +431,13 @@ One row: calls, hours, hours a week, share of the working day, call-free workday
 days AS (
   SELECT CAST(t.d AS DATE) AS d FROM w, UNNEST(generate_series(w.win_start, w.win_end, INTERVAL 1 DAY)) AS t(d)
 ),
+-- A day away: touched by an out-of-office event of 4 hours or more that isn't a focus block.
+-- Lunch and errands booked as out-of-office leave the day in.
 days_off AS (
   SELECT DISTINCT dd.d FROM days dd JOIN cal o
     ON o.kind = 'out_of_office'
+   AND o.minutes >= 240
+   AND NOT regexp_matches(lower(o.title), 'focus')
    AND o.local_start < dd.d + INTERVAL 1 DAY AND o.local_end > CAST(dd.d AS TIMESTAMP)
 ),
 workdays AS (SELECT d FROM days WHERE isodow(d) <= 5 AND d NOT IN (SELECT d FROM days_off)),
@@ -649,7 +658,7 @@ line ("Your meeting list didn't load.") and the rest of the page still draws.
 | Month by month | Hours by month (`month`, `call_hours`, `calls`; the `peak_month` row: `month_name`, `call_hours`) | Vertical bar per month with the hours on top | "Your busiest month was M with X hours." Then that the current month only counts up to yesterday |
 | Greatest hits | Top meeting names (first ten rows: `meeting`, `call_hours`, `calls`, `avg_minutes`) | Horizontal bar list of hours | "The meeting names that ate the most hours." Tooltip: calls, hours, average minutes |
 | Odd facts | Totals and odd facts (`longest_call`, `longest_minutes`, `busiest_day`, `busiest_day_hours`, `earliest_start`, `latest_end`, `pct_hours_one_on_one`, `pct_hours_you_organized`) | Four cards, one emoji each (🏃 🔥 ⏰ 🤝) | "The marathon: T, M minutes in one go." · "Your busiest day was D: H hours on calls." · "Earliest call started at A, latest one ran until B." · "X% of your call hours were one-on-ones, and you organized Y% of them yourself." |
-| How calls are counted | None | Closed note at the foot | The call definition from D in plain words: Meet, Zoom, Teams, Webex or Whereby link, not declined; all-day, focus time and out-of-office left out; recurring meetings counted occurrence by occurrence; double-booked time counts twice |
+| How calls are counted | None | Closed note at the foot | The call definition from D in plain words: Meet, Zoom, Teams, Webex or Whereby link, not declined; all-day, focus time, out-of-office and travel left out; out-of-office of 4 hours or more takes the day out of workdays; recurring meetings counted occurrence by occurrence; double-booked time counts twice |
 
 **The keep / trim / drop calls stay in the chat answer**, not on the page. The page is the fun
 look back. The calls are the user's to weigh.
