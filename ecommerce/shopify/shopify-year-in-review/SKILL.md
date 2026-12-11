@@ -89,6 +89,7 @@ Offer both and act only once the user picks:
   - Shipping charged: lines of type `SHIPPING`, the amount less tax.
   - Net sales: gross sales − discounts + net returns, with net returns negative.
   - Quantity ordered and returned: the sale quantity on the `ORDER` and `RETURN` product rows.
+  - Net items sold: quantity ordered − quantity returned.
 
   Read the distinct action and line type values first: the names above are Shopify's, but check them
   in the data. Check one month's net sales against the store's Shopify sales report with the user
@@ -122,6 +123,7 @@ empty value, so it kills its own section and nothing else.
 | Sale line type | Gift cards left out, as Shopify's reports do | Say the totals may include gift card sales |
 | Total returns | Refund share | Not on every dataset. Give reversals (net returns) ÷ gross sales instead and name it |
 | Line item title (the title at sale) | Best sellers, risers, new products, next-year calls | The product section and the calls are dead |
+| Net items sold | Units per product, the units floor for every call | Use quantity ordered − quantity returned (Queries, below) |
 | Quantity ordered and returned | Return rate per product, the `Fix returns` call | Calls run without the returns test; say so |
 | Customer id and customer order index | New customers, came-back share, top 10% share | Customer section dead. **Don't substitute a lifetime order count** |
 | Activity reason | Returns split from refunds, edits and cancellations | Say the reversal figure mixes them |
@@ -333,6 +335,10 @@ column would break every section. Replace it in `base` with `NULL` (`0` for a mo
 column) under the same alias, and mark the section that needs it dead, as section C sets out. Total
 returns is the usual one: it isn't on every Orders with activities dataset.
 
+**Units.** Every next-year call checks the units floor on `items`, so `items` is never `0`. If Net
+items sold is missing, map `items` to `"Quantity ordered" - "Quantity returned"`. If those are missing
+too, the calls are dead: say so.
+
 **The product is the line item's own title.** Map `product` to the title stored on the line at the
 time of sale (`Line item: Title` on the template), never to the variant's product title. That one is
 the product's current name, so renamed products merge and deleted ones drop out.
@@ -503,14 +509,16 @@ SELECT c.metric, c.this_year, c.last_year, c.change,
     WHEN oc IS NULL OR ac IS NULL THEN 'a year with nothing to compare against yet'
     WHEN rc IS NOT NULL AND nc IS NOT NULL AND rc - nc > 0.15
       THEN 'returns and refunds growing faster than sales'
-    WHEN ABS(oc) >= ABS(ac) * 2
-      THEN CASE WHEN oc >= 0 THEN 'more orders, at a similar order size'
-                ELSE 'fewer orders, at a similar order size' END
-    WHEN ABS(ac) >= ABS(oc) * 2
-      THEN CASE WHEN ac >= 0 THEN 'bigger orders more than more of them'
-                ELSE 'smaller orders more than fewer of them' END
-    ELSE CASE WHEN oc >= 0 THEN 'more orders' ELSE 'fewer orders' END || ' and '
-      || CASE WHEN ac >= 0 THEN 'bigger ones' ELSE 'smaller ones' END
+    WHEN ABS(oc) < 0.02 AND ABS(ac) < 0.02 THEN NULL  -- no clear driver: the header drops its "driven by" clause
+    WHEN ABS(ac) < 0.02 THEN CASE WHEN oc > 0 THEN 'more orders' ELSE 'fewer orders' END
+    WHEN ABS(oc) < 0.02 THEN CASE WHEN ac > 0 THEN 'bigger orders' ELSE 'smaller orders' END
+    WHEN SIGN(oc) = SIGN(ac)
+      THEN CASE WHEN oc > 0 THEN 'more orders and bigger ones' ELSE 'fewer orders and smaller ones' END
+    WHEN ABS(ac) >= ABS(oc)
+      THEN CASE WHEN ac > 0 THEN 'bigger orders, partly offset by fewer of them'
+                ELSE 'smaller orders, partly offset by more of them' END
+    ELSE CASE WHEN oc > 0 THEN 'more orders, partly offset by smaller ones'
+              ELSE 'fewer orders, partly offset by bigger ones' END
   END AS driver
 FROM c CROSS JOIN d
 ORDER BY c.ord
@@ -850,7 +858,7 @@ early exit and there is no dashboard.
 
 | Section | Keep/drop rule | Source (columns) | Chart | What the text may say |
 |---|---|---|---|---|
-| Header | Always | `yoy` net_sales row (`change`, `driver`), `year` (`window_start`, `window_end`) | Text | "<year>, in review". One sentence: net sales grew or fell by `change` on the same dates last year, driven by `driver`. With no `change`, give this year's net sales instead. The window, that dates are when each sale or return was booked, and the currency |
+| Header | Always | `yoy` net_sales row (`change`, `driver`), `year` (`window_start`, `window_end`) | Text | "<year>, in review". One sentence: net sales grew or fell by `change` on the same dates last year, driven by `driver`. When `driver` is null, end the sentence after the change. With no `change`, give this year's net sales instead. The window, that dates are when each sale or return was booked, and the currency |
 | Headline | Always | `year` (`net_sales`, `orders`, `aov`, `new_customers`, both periods), `yoy` (`change` per metric) | Four KPI tiles: this year, last year beside it, change as a green or red badge | Labels and figures only. "No comparison" where `change` is null |
 | Month by month | Always | `months` (`month_name`, `period`, `net_sales`, `orders`, `partial`), `month_extremes` (`which`, `month_name`, `net_sales`, `change_amount`) | Grouped bars per month, this year beside last year, partial month starred. Three callouts below | That a month in progress is cut at the same day in both years. Callouts: best month, weakest full month, biggest gain on last year |
 | What sold | Always | `products` (`product`, `net_sales`, `next_year`, `change_amount`, `change_share`, `is_new`, `first_sale`) | Horizontal bars: top 8 by net sales with the call as a chip, the rest as `Other (n)`. Three short lists of up to 5: grew most (`is_new` false, `change_amount` above zero), fell most (`change_amount` below zero), new this year (`is_new` true, with first sale) | Product names, amounts and changes as given. Never a reason a product rose or fell |
