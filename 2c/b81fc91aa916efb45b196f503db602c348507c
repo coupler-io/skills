@@ -1,0 +1,23 @@
+RELEASE.md
+  s_4c6ccd93bc866b::t_7d026ce2d951a6 3,5,7,9-19,22,24-27,29-30,34-36,40
+  s_4c6ccd93bc866b::t_096919c523b6c0 28
+  s_4c6ccd93bc866b::t_c04125adbe8e73 20
+.github/workflows/release-production.yml
+  s_4c6ccd93bc866b::t_2a444902821250 2
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "2cb81fc91aa916efb45b196f503db602c348507c",
+  "prompts": {},
+  "sessions": {
+    "s_4c6ccd93bc866b": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "d775fc08-d420-4ef7-8540-c44bf2f9f790",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Olexander Paladiy <olexander.paladiy@railsware.com>"
+    }
+  }
+}
