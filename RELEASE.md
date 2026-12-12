@@ -1,29 +1,40 @@
 # Releasing skills
 
-Work lands on `main`. Releases live on the `production` branch, which points at the latest release tag.
+Merged changes go to `main`. To ship them to production, create a release on GitHub. The release moves the `production` branch to your new version.
 
-Nobody pushes to `production` by hand. The [Release to production](.github/workflows/release-production.yml) workflow moves it.
+Nobody pushes to `production` by hand. The [Release to production](.github/workflows/release-production.yml) workflow moves it when a release is published.
 
-## Release
+## Create a release
 
-1. Merge to `main` and wait for the "Update skills index" commit from the [Generate skill index](.github/workflows/generate-skill-index.yml) workflow. If the merge changed no skill frontmatter, there is none: tag the merge commit.
-2. Tag the latest `main` commit with the next version:
+1. **Merge your pull request** into `main`.
+2. **Wait for the skills index to update.** Open the [Actions tab](https://github.com/coupler-io/skills/actions) and wait until the latest **Generate skill index** run is green (about a minute).
+3. **Open [Draft a new release](https://github.com/coupler-io/skills/releases/new).**
+4. **Choose a tag:** click **Choose a tag**, type the new version and pick **Create new tag … on publish**.
+   - Look up the current version on the [Releases page](https://github.com/coupler-io/skills/releases) (marked **Latest**) and raise it:
+     - new skills or bigger changes: raise the middle number, `v1.6.0` → `v1.7.0`
+     - fixes to existing skills: raise the last number, `v1.6.0` → `v1.6.1`
+   - Use exactly this format: `v`, then three numbers separated by dots. Anything else won't be released.
+5. **Target:** leave it on `main`.
+6. **Release title:** use the version, e.g. `v1.7.0`. Click **Generate release notes** to list the merged pull requests.
+7. **Publish release.** Leave **Set as a pre-release** unticked.
+8. **Check it went out.** On the [Actions tab](https://github.com/coupler-io/skills/actions), open the run called **Release v1.7.0 to production** (with your version). It should be green, and its summary should say **production → v1.7.0** (your version).
 
-   ```bash
-   git fetch origin --tags
-   git tag v1.6.0 origin/main
-   git push origin v1.6.0
-   ```
+## If the release fails
 
-   Creating a GitHub release with a new tag on `main` works too.
-3. The workflow moves `production` to the tag.
+Open the red **Release to production** run and read the error:
+
+- **"skills-index.json is out of date"**: the release was created before step 2 finished. Delete the release, delete its tag on the [Tags page](https://github.com/coupler-io/skills/tags), wait for **Generate skill index** to go green, then create the release again with the same version.
+- **"is not on main"**: the release targeted a branch other than `main`. Delete the release and its tag, then create it again with **Target** set to `main`.
+- **No run, or a green run whose summary shows a different version**: the version isn't in the `vX.Y.Z` format, so production didn't change. Delete the release and its tag, then create it again with a correct version.
+
+Anything else: ask in the team channel.
 
 ## What the workflow checks
 
-- **Highest tag wins.** It always releases the highest `vX.Y.Z` tag, so pushing an older tag, or one like `v1.6.0-rc1`, never moves `production` backwards.
-- **Tag must be on `main`.** A tag on any other branch fails the run.
-- **Index must be current.** It regenerates `skills-index.json` at the tag and fails if the result differs from the committed file. This catches a tag on a merge commit made before the "Update skills index" commit landed.
+- **Highest version wins.** Production always gets the highest `vX.Y.Z` version, so creating a release with an older version never moves production backwards.
+- **Version must be on `main`.**
+- **Skills index must be current** at that version (see "If the release fails").
 
 ## Roll back
 
-Run **Release to production** by hand (Actions → Release to production → Run workflow) with the tag to go back to, e.g. `v1.5.1`. The next tag push moves `production` to the highest tag again, so fix forward with a new tag before then.
+On the Actions tab, open **Release to production**, click **Run workflow** and enter the version to go back to, e.g. `v1.6.0`. The next release moves production to the highest version again, so fix the problem and release a new version before then.

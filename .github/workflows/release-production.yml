@@ -1,4 +1,5 @@
 name: Release to production
+run-name: Release ${{ inputs.tag || github.ref_name }} to production
 
 # Coupler.io production reads skills from the `production` branch; staging and
 # rc read `main`. Pushing a `vX.Y.Z` tag moves `production` to the highest such
