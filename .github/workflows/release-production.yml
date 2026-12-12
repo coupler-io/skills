@@ -1,0 +1,122 @@
+name: Release to production
+
+# Coupler.io production reads skills from the `production` branch; staging and
+# rc read `main`. Pushing a `vX.Y.Z` tag moves `production` to the highest such
+# tag. Run it by hand with a tag to roll production back (or forward) to it.
+# See RELEASE.md.
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Tag to put on production, e.g. v1.5.1"
+        required: true
+        type: string
+
+concurrency:
+  group: release-production
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      # Same app as generate-skill-index.yml; it pushes `production`.
+      - name: Generate app token
+        id: app-token
+        uses: actions/create-github-app-token@v3
+        with:
+          client-id: ${{ vars.SKILLS_AUTOMATOR_APP_CLIENT_ID }}
+          private-key: ${{ secrets.SKILLS_AUTOMATOR_APP_PRIVATE_KEY }}
+
+      - name: Check out repository
+        uses: actions/checkout@v4
+        with:
+          token: ${{ steps.app-token.outputs.token }}
+          fetch-depth: 0
+
+      - name: Pick the tag to release
+        id: target
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          INPUT_TAG: ${{ inputs.tag }}
+          PUSHED_TAG: ${{ github.ref_name }}
+        run: |
+          semver='^v[0-9]+\.[0-9]+\.[0-9]+$'
+
+          if [ "$EVENT_NAME" = "workflow_dispatch" ]; then
+            tag="$INPUT_TAG"
+          else
+            # Highest release tag, so pushing an older or pre-release tag
+            # never moves production backwards.
+            tag="$(git tag --list 'v*' --sort=-v:refname | grep -E "$semver" | head -n 1 || true)"
+            if [ "$tag" != "$PUSHED_TAG" ]; then
+              echo "::notice::Pushed $PUSHED_TAG, but the latest release tag is ${tag:-none}; releasing that."
+            fi
+          fi
+
+          if [[ ! "$tag" =~ $semver ]]; then
+            echo "::error::'$tag' is not a release tag (vX.Y.Z)."
+            exit 1
+          fi
+          if ! sha="$(git rev-parse --verify --quiet "refs/tags/$tag^{commit}")"; then
+            echo "::error::Tag $tag does not exist."
+            exit 1
+          fi
+          if ! git merge-base --is-ancestor "$sha" origin/main; then
+            echo "::error::$tag ($sha) is not on main. Tag a commit from main."
+            exit 1
+          fi
+
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+
+      - name: Check out the tag
+        env:
+          SHA: ${{ steps.target.outputs.sha }}
+        run: git checkout --quiet --detach "$SHA"
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: pip install pyyaml
+
+      # The index is regenerated in its own commit after each merge to main. A
+      # tag on the merge commit itself would ship the previous index.
+      - name: Check the skills index is up to date at the tag
+        env:
+          TAG: ${{ steps.target.outputs.tag }}
+        run: |
+          python .github/scripts/generate_skill_index.py
+          if ! git diff --quiet -- skills-index.json; then
+            git --no-pager diff --stat -- skills-index.json
+            echo "::error::skills-index.json is out of date at $TAG. Tag the \"Update skills index\" commit that follows the merge instead."
+            exit 1
+          fi
+
+      - name: Move production to the tag
+        env:
+          TAG: ${{ steps.target.outputs.tag }}
+          SHA: ${{ steps.target.outputs.sha }}
+        run: |
+          current="$(git rev-parse --verify --quiet refs/remotes/origin/production || true)"
+          if [ "$current" = "$SHA" ]; then
+            echo "production is already at $TAG ($SHA)." | tee -a "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+
+          git push --force origin "$SHA:refs/heads/production"
+          {
+            echo "### production → $TAG"
+            echo
+            echo "Moved \`production\` from \`${current:-(new branch)}\` to \`$SHA\`."
+            echo "Coupler.io production picks it up within ~5 minutes (skills cache TTL)."
+          } >> "$GITHUB_STEP_SUMMARY"

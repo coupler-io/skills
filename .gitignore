@@ -3,6 +3,7 @@
 !/.gitignore
 !/.gitattributes
 !/README.md
+!/RELEASE.md
 !/LICENSE
 !/.claude-plugin/
 !/.github/
