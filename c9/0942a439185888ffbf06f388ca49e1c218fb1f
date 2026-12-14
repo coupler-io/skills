@@ -1,0 +1,31 @@
+capability/custom-dashboards/SKILL.md
+  s_e7ab24468ca95b::t_024763b84abbbc 39-44
+  s_e7ab24468ca95b::t_97ccd24661ef13 26-33
+  s_e7ab24468ca95b::t_9e91872e2b1909 156-160,165-166,168-181
+  s_e7ab24468ca95b::t_3a0c2fc59ed048 185,187-188
+  s_e7ab24468ca95b::t_4caa2f55da97cf 92-96,99,102-105
+  s_e7ab24468ca95b::t_6714d11e371599 197-201
+  s_e7ab24468ca95b::t_1e141969e2478b 138-139,142-144
+  s_e7ab24468ca95b::t_990d5bb8a6b037 119,123,130-137,141,147
+  s_e7ab24468ca95b::t_c67d8c1fed15a9 64-65
+  s_e7ab24468ca95b::t_7c9c25a1a20fea 72-73
+  s_e7ab24468ca95b::t_38a838f8225b5e 148
+  s_e7ab24468ca95b::t_b1d7387f425a35 167
+  s_e7ab24468ca95b::t_b2a462499907c8 182
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "c90942a439185888ffbf06f388ca49e1c218fb1f",
+  "prompts": {},
+  "sessions": {
+    "s_e7ab24468ca95b": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "abeed0f7-0acb-4d22-837e-f36ec0da7ea4",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Olexander Paladiy <olexander.paladiy@railsware.com>"
+    }
+  }
+}
