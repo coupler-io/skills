@@ -23,11 +23,25 @@ Tools: `list-custom-dashboards`, `get-custom-dashboard`, `create-custom-dashboar
 
 Find out what the dashboard is for: the metrics, the breakdowns (by date, campaign, product…), the time range and the filters the user wants. If the request is vague, propose a short outline (3–6 KPIs, 2–4 charts, a table) and confirm it before building.
 
+Unless the user asks for something else, the first version already includes all of these. Users ask for each one when it's missing:
+
+1. **A period filter and the main dimensions.** A `range_calendar` defaulting to `last 90 days`, plus dropdowns for the 2–3 main breakdowns, in the `filter_bar`. Dropdown options show their volume and are sorted largest first (see **Filters across datasets**).
+2. **KPI cards compared with the previous period.** Every `big_value` shows the change against the previous period of the same length, with a sparkline where the trend helps. This only works when the data covers at least twice the default period (Step 2).
+3. **Rates next to counts.** At least one rate KPI (conversion rate, CPC, ROAS) computed from summed parts. Tables show rate columns with a colour scale (see **Colour**).
+4. **A clear structure.** A one-line intro saying what the page is for, the KPI row at the top, then `tabs` by topic when there are more than about two sections, each with charts and a searchable detail table (`search=true`). Titles say what the chart shows ("Sessions per week by channel", not "Trend").
+5. **A data check, with caveats on the page.** The coverage and grain check from Step 2, and a short `callout` wherever a number needs explaining ("event counts, not people", "the latest month is incomplete").
+
 ### Step 2: Find the data
 
 1. Find the datasets with `list-datasets` or `search-datasets`. Use datasets that already exist. If the data isn't there, say which source it would come from and offer to set it up: load the `create-dataflow` skill (or `get-started` when the workspace is empty), then come back to the dashboard once the dataset exists.
 2. Read each dataset's columns with `get-schema`. Use each column's `columnName` in SQL, double-quoted when it has spaces or capitals (`"Campaign Name"`). Use the column descriptions for units and meaning (cents vs dollars, what `cost` covers).
 3. When a value's meaning is unclear, check a few rows with `get-data` before charting it.
+4. Check each dataset's coverage and grain with `get-data`: the first and last date, and rows and the main metric per month. Look for three things:
+   - **Grain.** Monthly data (a `Year month` column, or dates that are all the 1st) gets cut by a day-based period filter: "last 90 days" from 9 September drops September's row dated the 1st. Date monthly rows by the month's last day in the base query (`last_day(cast(... as date))`) so a month counts when it ends inside the period, and say on the page that the data is monthly.
+   - **Window.** The previous-period comparison needs at least twice the default period. If the data is shorter, offer to extend the source's start date.
+   - **Thin months.** A month with far fewer rows or a much lower metric than its neighbours, or than another dataset from the same source, is usually incomplete, not a real drop. A source that requests many high-cardinality dimensions together (city, age, gender, page URL) can return far fewer rows. Say so on the page, and offer to remove dimensions the dashboard doesn't use.
+
+   **Changing the dataflow** to fix the window or the dimensions: save a version with `save-dataflow-version` first, and warn that the dataset may also feed other destinations, which will lose removed columns. Then start a full run with `run-dataflow`. Runs are asynchronous. Before telling the user the data is updated, check that the dataset's `last_success_run_at` is later than the run you started.
 
 ### Step 3: Write the dashboard
 
@@ -47,11 +61,15 @@ A dashboard has two inputs:
 - Prefer one shared base query (`queries/<name>.sql`) that renames and casts columns once (short names, `cast(... as date)`, `coalesce` for nulls), then small page blocks on top of it.
 - A block can reuse another block on the page with `{{<block name>}}`, which is substituted as a subquery in parentheses: `where category in (select category from {{top_categories}})`. Both blocks must read the same dataset.
 - Aggregate in the component when you can (`y="sum(cost) as cost"`); the block can stay at row level.
+- Component expressions (`value`, `y`, `x`, `order` and the like) go through a stricter checker than SQL blocks. It knows common functions such as `sum`, `count`, `avg`, `nullif` and `case when`, but not the `FILTER (WHERE …)` clause: `sum(x) filter (where kind = 'a')` fails with `Unknown function "FILTER"`. Build one column per case in the base query (`case when kind = 'a' then x else 0 end as x_a`) and sum that in the component.
+- Rates between steps or rows (funnel conversion, share of total) belong in the SQL block, with window functions (`lag`, `first_value`, `sum() over ()`). In the component, take `max(rate)` per row rather than summing it.
 - Never sum or average a ratio across rows (CTR, CPC, ROAS, conversion rate, impression share): divide the summed parts instead, `sum(cost) / nullif(sum(clicks), 0)`. Don't sum de-duplicated counts (reach, unique users) across days either, and for values repeated on every date row (balances, MRR, budgets) take the latest row per entity rather than a sum.
 
 #### Page structure
 
 The page is Markdown: text, `##` headings, lists, **bold**, _italics_, `inline code` and [links](https://example.com) work as usual. SQL lives in named code fences, and components use [Markdoc](https://markdoc.dev/docs/syntax) tags (`{% tag ... /%}`).
+
+Object attributes separate their keys with spaces, never commas: `color_options={ color_scale=["#eaf1f7", "#2c5d8a"] min=0 max=1 }`. Commas go only between array items, including between objects in an array (`[{ value=0 color="#eaf1f7" }, { value=1 color="#2c5d8a" }]`). A comma between keys fails to save with `Expected "}", identifier, string, or whitespace but "," found`.
 
 ````markdown
 ---
@@ -71,15 +89,20 @@ where {{period.filter}} and {{f_campaign.filter}}
 select * from {{ "/queries/ads_base" }}
 ```
 
+```sql ads_kpi
+select * from {{ "/queries/ads_base" }}
+where {{f_campaign.filter}}
+```
+
 {% filter_bar %}
     {% range_calendar id="period" value_column="day" title="Period" default_range="last 90 days" /%}
-    {% dropdown id="f_campaign" data="ads_all" value_column="campaign" title="Campaign" multiple=true /%}
+    {% dropdown id="f_campaign" data="ads_all" value_column="campaign" label_column="campaign_label" order="campaign_rank" title="Campaign" multiple=true /%}
 {% /filter_bar %}
 
-{% row %}
-    {% big_value data="ads" title="Spend" value="sum(cost)" fmt="usd0" /%}
-    {% big_value data="ads" title="Clicks" value="sum(clicks)" fmt="num0" /%}
-    {% big_value data="ads" title="CPC" value="sum(cost) / nullif(sum(clicks), 0)" fmt="usd2" /%}
+{% row card=true %}
+    {% big_value data="ads_kpi" title="Spend" value="sum(cost)" fmt="usd0" date_range={ date="day" range={{period}} } comparison={ compare_vs="prior period" display_type="pct" text="vs prior period" } sparkline={ type="area" x="day" date_grain="week" } /%}
+    {% big_value data="ads_kpi" title="Clicks" value="sum(clicks)" fmt="num0" date_range={ date="day" range={{period}} } comparison={ compare_vs="prior period" display_type="pct" text="vs prior period" } /%}
+    {% big_value data="ads_kpi" title="CPC" value="sum(cost) / nullif(sum(clicks), 0)" fmt="usd2" date_range={ date="day" range={{period}} } comparison={ compare_vs="prior period" display_type="pct" text="vs prior period" } /%}
 {% /row %}
 
 ## Over time
@@ -93,24 +116,35 @@ select * from {{ "/queries/ads_base" }}
     {% pie_chart data="ads" title="Clicks by device" category="device" value="sum(clicks)" pct=true /%}
 {% /row %}
 
-{% table data="ads" title="Campaigns" page_size=20 %}
+{% table data="ads" title="Campaigns" search=true page_size=20 %}
     {% dimension value="campaign" title="Campaign" /%}
     {% measure value="sum(cost) as cost" fmt="usd0" sort="desc" viz="bar" /%}
     {% measure value="sum(clicks) as clicks" fmt="num0" /%}
+    {% measure value="sum(cost) / nullif(sum(clicks), 0) as cpc" title="CPC" fmt="usd2" viz="color" color_options={ color_scale=["#eaf1f7", "#8fb3d3", "#2c5d8a"] } /%}
 {% /table %}
 ````
 
 With `queries/ads_base.sql`:
 
 ```sql
+with b as (
+  select
+    cast("Date" as date) as day,
+    coalesce("Campaign Name", '(not set)') as campaign,
+    "Device" as device,
+    "Cost" as cost,
+    "Clicks" as clicks
+  from ppc
+),
+t as (select *, sum(clicks) over (partition by campaign) as campaign_total from b)
 select
-  cast("Date" as date) as day,
-  coalesce("Campaign Name", '(not set)') as campaign,
-  "Device" as device,
-  "Cost" as cost,
-  "Clicks" as clicks
-from ppc
+  *,
+  campaign || ' (' || format('{:,}', cast(campaign_total as bigint)) || ')' as campaign_label,
+  dense_rank() over (order by campaign_total desc, campaign) as campaign_rank
+from t
 ```
+
+The KPI cards read `ads_kpi`, which leaves out `{{period.filter}}`: the card applies the period itself through `date_range`, and the comparison needs the rows from before the period. A card on a block that is already period-filtered shows no change.
 
 #### Components
 
@@ -119,18 +153,39 @@ In short (see **Component reference** at the end for when to use each one, with 
 - `big_value`: one KPI. `value` is an aggregate; `info` adds a tooltip.
 - `line_chart`, `bar_chart`: `x`, `y` (an aggregate with an alias), optional `series`, and `date_grain` (`day`, `week`, `month`, `quarter`, `year`) when `x` is a date column.
 - `pie_chart`: `category`, `value`, optional `pct=true`.
-- `table`: nested `dimension` and `measure` tags; `measure` takes `fmt`, `sort` and `viz="bar"`.
-- `row`: puts components side by side (2–4 per row).
-- `filter_bar`: holds `range_calendar` (dates, `value_column`) and `dropdown` (`data`, `value_column`, `multiple=true`). A block uses a filter with `where {{<id>.filter}}`. Feed dropdowns from an unfiltered block so their options don't shrink as filters change.
+- `table`: nested `dimension` and `measure` tags; `measure` takes `fmt`, `sort` and `viz` (`bar`, `color`, `delta`, `sparkline`).
+- `row`: puts components side by side (2–4 per row); `card=true` boxes them, e.g. the KPI row.
+- `tabs` / `tab`: switchable sections of one page.
+- `filter_bar`: holds `range_calendar` (dates, `value_column`) and `dropdown` (`data`, `value_column`, `label_column`, `order`, `multiple=true`). A block uses a filter with `where {{<id>.filter}}`. Feed dropdowns from an unfiltered block so their options don't shrink as filters change.
+- `callout`: a note or warning about the data.
 - Formats (`fmt`, `y_fmt`): `num0`, `num1`, `pct1`, `usd0`, `usd2`, `eur0`…
 
 Keep it readable: a one-line intro under the title, `##` sections, KPIs first, then trends, then breakdowns, then a detail table.
 
+#### Filters across datasets
+
+A filter works by column name: `{{f_device.filter}}` expands to `device = '…'` or `device in (…)` using the dropdown's `value_column`, in whatever block it is placed. So:
+
+- **Use the same column names for shared filters in every base query.** When a global filter (period, device, channel) touches several datasets, give the column the same name and the same values in each one (`day`, `device`, `channel`, with the same `coalesce` default).
+- **Filter each block only on columns its dataset has.** A filter that fits one dataset (country, campaign, landing page) belongs to the blocks of that dataset only. Put its dropdown inside that section's `tab` rather than in the `filter_bar`, so the viewer can see what it affects. The `filter_bar` holds only filters that apply to the whole page.
+- **Show volume in dropdown options.** Add a label and a rank to the base query (see `campaign_label` and `campaign_rank` in the example), then set `label_column` and `order` on the dropdown. The option displays "Campaign A (1,500)" but filters on the plain value, so the same filter still matches the other datasets. Keep the title plain ("Campaign") and say once in the intro what the numbers are. The counts cover all loaded data and don't change with the other filters.
+
+#### Colour
+
+The theme sets chart colours. Tables take colour through `measure`:
+
+- `viz="color"` shades each cell by its value. `color_options` sets `color_scale` (2 or more colours), `min` and `max` (fixed ends), `midpoint` (centre of a diverging scale; it needs 3 or more colours), `color_stops` (`[{ value=… color=… }, …]`, fixed thresholds), `scale_column` (shade by another column) and `scale_mode="shared"` (one scale across columns).
+- `color_options={ conditional_colors="case when … then '#hex' else null end" }` sets colours by rule. On a `dimension` it is a plain `conditional_colors` attribute, and on `table` `row_conditional_colors` shades whole rows.
+- `red_negatives=true` shows negatives in red.
+
+Use colour on rates, not on every number. Default to one hue, light to dark, where darker means higher: `["#eaf1f7", "#8fb3d3", "#2c5d8a"]`. Use a diverging scale with `midpoint` only around a real target or zero, and avoid red-green pairs. Say in the intro what darker cells mean. Fonts, CSS and the page theme can't be changed. Design requests are met through structure, wording, chart choice and table colour.
+
 ### Step 4: Save and check
 
+- Before saving, run each base query and any block with window functions or string formatting through `get-data` on its dataset. Replace the alias with `data` and add a `limit`. Saving checks syntax, tags and column names, not results, so this is the only check that catches an empty result, a wrong date cast or wrong window logic.
 - New dashboard: `create-custom-dashboard` with `title`, `files` and `datasets`.
-- Existing dashboard: read it with `get-custom-dashboard` first, then `update-custom-dashboard`. `files` replaces all files and `datasets` all aliases, so send every file and alias, not only the changed ones.
-- If saving fails, the error names the file or dataset: fix it and save again.
+- Existing dashboard: read it with `get-custom-dashboard` first, then `update-custom-dashboard`. `files` replaces all files, so send every file, not only the changed ones; copy unchanged files exactly as you read them. `datasets`, when sent, replaces all aliases, so include the existing ones when you add one.
+- If saving fails, the error names the file and line: fix it and save again.
 - Give the user the `url` from the response, and summarize what's on the dashboard in a few lines.
 
 ## Common mistakes
@@ -139,6 +194,11 @@ Keep it readable: a one-line intro under the title, `##` sections, KPIs first, t
 - Guessing column names: take `columnName` from `get-schema`.
 - Charting a text column as a date: cast it in the base query.
 - Sending only the changed file on update: the other files are deleted.
+- Putting KPI cards with a comparison on a period-filtered block: the previous period has no rows.
+- Filtering by month-start dates: the first month of the period drops out. Use the month's last day.
+- Putting a filter in a block whose dataset lacks the column, or naming the column differently in another dataset.
+- `FILTER (WHERE …)` in a component expression, or commas between keys in an object attribute.
+- Telling the user data is refreshed right after starting a run: check `last_success_run_at` first.
 
 ## Component reference
 
