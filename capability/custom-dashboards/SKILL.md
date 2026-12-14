@@ -26,10 +26,14 @@ Find out what the dashboard is for: the metrics, the breakdowns (by date, campai
 Unless the user asks for something else, the first version already includes all of these. Users ask for each one when it's missing:
 
 1. **A period filter and the main dimensions.** A `range_calendar` defaulting to `last 90 days`, plus dropdowns for the 2–3 main breakdowns, in the `filter_bar`. Dropdown options show their volume and are sorted largest first (see **Filters across datasets**).
-2. **KPI cards compared with the previous period.** Every `big_value` shows the change against the previous period of the same length, with a sparkline where the trend helps. This only works when the data covers at least twice the default period (Step 2).
+2. **KPI cards compared with the previous period.** Every `big_value` shows the change against the previous period of the same length, with a sparkline where the trend helps. Never drop the comparison; when the data is too short for the default period, shorten the period (see **Window** in Step 2).
 3. **Rates next to counts.** At least one rate KPI (conversion rate, CPC, ROAS) computed from summed parts. Tables show rate columns with a colour scale (see **Colour**).
 4. **A clear structure.** A one-line intro saying what the page is for, the KPI row at the top, then `tabs` by topic when there are more than about two sections, each with charts and a searchable detail table (`search=true`). Titles say what the chart shows ("Sessions per week by channel", not "Trend").
+   - Each topic or dataset outside the main story gets its own `tab` (store performance, paid marketing, pages), holding its own KPIs, filters and notes. Don't add sections below the tabs or between them; only footnotes may follow the `tabs` block.
+   - The KPI row above the tabs holds only page-wide KPIs that the global filters apply to.
 5. **A data check, with caveats on the page.** The coverage and grain check from Step 2, and a short `callout` wherever a number needs explaining ("event counts, not people", "the latest month is incomplete").
+   - Never write data-dependent facts as fixed text: no date ranges ("Jan 2025 – Dec 2026"), month counts ("7 months"), totals or "latest month" names in the intro, titles or callouts. The data refreshes and the text goes stale.
+   - Describe the data generically ("monthly data", "covers a shorter history than the store data"), or show the live value with a `value` tag that reads it from the data.
 
 ### Step 2: Find the data
 
@@ -38,7 +42,12 @@ Unless the user asks for something else, the first version already includes all 
 3. When a value's meaning is unclear, check a few rows with `get-data` before charting it.
 4. Check each dataset's coverage and grain with `get-data`: the first and last date, and rows and the main metric per month. Look for three things:
    - **Grain.** Monthly data (a `Year month` column, or dates that are all the 1st) gets cut by a day-based period filter: "last 90 days" from 9 September drops September's row dated the 1st. Date monthly rows by the month's last day in the base query (`last_day(cast(... as date))`) so a month counts when it ends inside the period, and say on the page that the data is monthly.
-   - **Window.** The previous-period comparison needs at least twice the default period. If the data is shorter, offer to extend the source's start date.
+   - **Window.** A comparison needs two whole periods in the data: the selected period and the one before it. Never drop the comparison because the data is short. Instead, pick the period from the data's grain and coverage:
+     - **Start with the default** (`last 90 days`) when the data covers at least twice that.
+     - **Otherwise shorten it** in whole units of the grain, to the longest period that still fits twice. Daily data steps down to `last 30 days`, then `last 7 days`. Weekly data steps down to `last 4 weeks`, then `previous week`. Monthly data steps down to `last 3 months`, then `previous month`.
+     - **The shortest period is one unit of the grain** against the unit before it, for example `previous month` against the month before. Use whole units so a partial current month isn't compared with a full one.
+     - **When a dataset can't follow the page's period**, for example monthly data on a page with a 7-day default, give its cards their own `date_range` with the chosen period. Name that period in the comparison `text` ("vs previous month") and in the tab's note.
+     - **Offer to extend the source's start date** so the default period works next time.
    - **Thin months.** A month with far fewer rows or a much lower metric than its neighbours, or than another dataset from the same source, is usually incomplete, not a real drop. A source that requests many high-cardinality dimensions together (city, age, gender, page URL) can return far fewer rows. Say so on the page, and offer to remove dimensions the dashboard doesn't use.
 
    **Changing the dataflow** to fix the window or the dimensions: save a version with `save-dataflow-version` first, and warn that the dataset may also feed other destinations, which will lose removed columns. Then start a full run with `run-dataflow`. Runs are asynchronous. Before telling the user the data is updated, check that the dataset's `last_success_run_at` is later than the run you started.
@@ -195,6 +204,9 @@ Use colour on rates, not on every number. Default to one hue, light to dark, whe
 - Charting a text column as a date: cast it in the base query.
 - Sending only the changed file on update: the other files are deleted.
 - Putting KPI cards with a comparison on a period-filtered block: the previous period has no rows.
+- Dropping the comparison because the data is short: shorten the period to whole units of the grain instead.
+- Writing dates, month counts or totals into the intro or a callout: they go stale on the next refresh.
+- Adding a section after the tabs: give a separate topic or dataset its own tab.
 - Filtering by month-start dates: the first month of the period drops out. Use the month's last day.
 - Putting a filter in a block whose dataset lacks the column, or naming the column differently in another dataset.
 - `FILTER (WHERE …)` in a component expression, or commas between keys in an object attribute.
