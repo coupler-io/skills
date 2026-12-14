@@ -2,18 +2,13 @@
 
 Ready-to-use AI agent skills for marketing, PPC, sales, finance, ecommerce, and business reporting. Coupler.io skills give AI assistants repeatable analytics workflows backed by live data from your Coupler.io workspace through the Coupler.io MCP server. Use them to analyze campaign performance, sales pipelines, financial metrics, ecommerce data, generate reports, investigate anomalies, and turn business data into actionable insights.
 
-## New: Black Friday skills
+## New: Year in review skills
 
-![Black Friday analytics, handled: Claude skills for your BFCM analytics, running on your live Shopify and ad data](.github/assets/black-friday-skills.png)
+Three skills for looking back on the year and planning the next one. Each reads your live data and ends in a dashboard you can share:
 
-Four skills for Black Friday and Cyber Monday. They read your Shopify store together with Google Ads, Meta / Facebook Ads and TikTok Ads:
-
-- [**black-friday-last-year-report**](marketing-and-ads/black-friday/black-friday-last-year-report/SKILL.md): what really drove last year's Black Friday, so this year's plan starts from your own numbers.
-- [**black-friday-daily-ad-spend-decisions**](marketing-and-ads/black-friday/black-friday-daily-ad-spend-decisions/SKILL.md): which campaigns to scale, cut or leave alone on each day of the sale.
-- [**black-friday-ad-spend-on-low-stock-products**](marketing-and-ads/black-friday/black-friday-ad-spend-on-low-stock-products/SKILL.md): products you're still advertising that will sell out within hours, and how much spend to move off them.
-- [**black-friday-ads-and-sales-report**](marketing-and-ads/black-friday/black-friday-ads-and-sales-report/SKILL.md): your wrap-up, with spend against budget, what you kept after returns, and what to change next year.
-
-See [Black Friday deep dives](#black-friday-deep-dives) for the full set.
+- [**shopify-year-in-review**](ecommerce/shopify/shopify-year-in-review/SKILL.md): how your store did against last year, which months, products and customers carried it, and what to push or drop next year.
+- [**google-calendar-year-in-review**](utilities/google-calendar-year-in-review/SKILL.md): how many hours went into calls, who you met most, the slot that's never free, and which recurring meetings to keep, trim or drop.
+- [**paid-ads-year-in-review**](marketing-and-ads/paid-ads-year-in-review/SKILL.md): spend and results by month across every connected ad platform, and a grow, keep, fix or cut call per channel for next year.
 
 ## Contents
 
@@ -80,6 +75,7 @@ Skills are organized by business function - Finance, Sales, Ecommerce, Marketing
 | --- | --- |
 | [**marketing-analytics**](marketing-and-ads/marketing-analytics/SKILL.md) | Marketing performance — campaign analysis, cross-channel comparison, anomaly detection. Covers paid, organic, email, and social. |
 | [**ppc-analytics**](marketing-and-ads/ppc-analytics/SKILL.md) | Paid-ads (PPC) performance — per-platform funnel traces, efficiency-first comparison (ranked on CPA/ROAS), budget pacing, ad-fatigue checks, and honest attribution (never blends conversions across platforms; offers an independent-source cross-check and blended CAC). Facebook + Google Ads first-class. |
+| [**paid-ads-year-in-review**](marketing-and-ads/paid-ads-year-in-review/SKILL.md) | The year across every connected ad platform — spend by month and channel, what each channel bought, best and worst months, top and wasted campaigns, this year vs last, the peak period, and a grow, keep, fix or cut call per channel for next year. Delivered as a live dashboard. |
 
 #### Google Ads deep dives
 
@@ -289,6 +285,7 @@ Seven Shopify-only skills in `ecommerce/shopify/`. Same shape as the ads packs �
 | [**shopify-discount-code-performance**](ecommerce/shopify/shopify-discount-code-performance/SKILL.md) | What each discount code and automatic discount costs, who uses it, and how deep a discount the store's margin can carry, with markdowns kept apart from discounts. |
 | [**shopify-refunds-and-returns-report**](ecommerce/shopify/shopify-refunds-and-returns-report/SKILL.md) | Which products and sizes come back, how much goes back on the shelf, and what refunds cost, with confirmed returns kept apart from refunds where nothing came back. |
 | [**shopify-sales-by-country-and-market**](ecommerce/shopify/shopify-sales-by-country-and-market/SKILL.md) | Which countries the store sells to, how each is growing, and which lose money to refunds or discounts, compared on a like-for-like tax basis. |
+| [**shopify-year-in-review**](ecommerce/shopify/shopify-year-in-review/SKILL.md) | How the year went against the same dates last year: which months, products and customers carried it, what the Black Friday peak was worth, and a call on every product for next year, in a live dashboard. |
 
 #### Klaviyo, Gorgias and Cin7 deep dives
 
@@ -322,6 +319,7 @@ Shared building blocks. Compose these with any domain skill above.
 | --- | --- |
 | [**humanizer-remove-ai-writing-patterns**](utilities/humanizer-remove-ai-writing-patterns-remove-ai-writing-patterns/SKILL.md) | Rewrites AI-generated text to remove detectable patterns and add human voice. Also available as the `/humanize` slash command. |
 | [**coupler-io-live-dashboard**](utilities/coupler-io-live-dashboard/SKILL.md) | Builds a live Cowork artifact — a persistent, re-openable HTML widget backed by a Coupler.io dataflow that auto-refreshes (live dashboards, daily-check pages, data explorers). |
+| [**google-calendar-year-in-review**](utilities/google-calendar-year-in-review/SKILL.md) | Shows how a year of calls added up (hours, busiest months and slots, the people you meet most) and which recurring meetings to keep, trim or drop next year. Ends in a live dashboard. Google Calendar only. |
 
 ---
 
@@ -380,16 +378,16 @@ Each business function is its own plugin, so you install only what you need. Ava
 | --- | --- |
 | `coupler-finance` | finance-analytics, + the 5 QuickBooks and 5 Xero deep dives |
 | `coupler-sales` | sales-analytics |
-| `coupler-ecommerce` | ecom-analytics, + the 7 Shopify, 3 Klaviyo, 1 Gorgias and 1 Cin7 deep dives |
-| `coupler-marketing-ads` | marketing-analytics, ppc-analytics, + the 8 Google Ads, 11 Meta / Facebook Ads, 11 TikTok Ads, 11 Microsoft Ads, 10 LinkedIn Ads and 10 Amazon Ads deep dives, + the 5 Black Friday skills |
+| `coupler-ecommerce` | ecom-analytics, + the 8 Shopify, 3 Klaviyo, 1 Gorgias and 1 Cin7 deep dives |
+| `coupler-marketing-ads` | marketing-analytics, ppc-analytics, paid-ads-year-in-review, + the 8 Google Ads, 11 Meta / Facebook Ads, 11 TikTok Ads, 11 Microsoft Ads, 10 LinkedIn Ads and 10 Amazon Ads deep dives, + the 5 Black Friday skills |
 | `coupler-seo-and-geo` | the 12 SEO skills, 4 Google Business Profile skills and 1 GEO skill |
 | `coupler-capability` | get-started, create-dataflow, google-ads-custom-gaql, generate-data-set-context, refine-prompt, report-generation |
-| `coupler-utilities` | coupler-io-live-dashboard |
+| `coupler-utilities` | coupler-io-live-dashboard, google-calendar-year-in-review |
 | `humanizer` | humanizer-remove-ai-writing-patterns (+ `/humanize` command) |
 
 Plugin skills are namespaced by their plugin, so they can be invoked explicitly as `/coupler-finance:finance-analytics`. Most of them are model-invoked too — Claude reaches for them when the request matches their description. If the install summary says `Run /reload-plugins to activate.`, run that.
 
-**Install only the plugin you need.** Every skill's description stays in context for the whole session, so a plugin's cost scales with how many skills it carries. `coupler-marketing-ads` bundles 68 and adds roughly 13k tokens to every session; the single-skill plugins add a few hundred. Check any plugin before installing it:
+**Install only the plugin you need.** Every skill's description stays in context for the whole session, so a plugin's cost scales with how many skills it carries. `coupler-marketing-ads` bundles 69 and adds roughly 13k tokens to every session; the single-skill plugins add a few hundred. Check any plugin before installing it:
 
 ```
 claude plugin details coupler-marketing-ads@coupler-io-skills

@@ -208,6 +208,17 @@
       "description": "Use for Shopify store questions like \"how did the store do last month\", \"why did our store revenue drop\", \"what's our store's average order value\", \"how many orders did the shop take last week\", \"what's our store's refund rate\", or a weekly or monthly trading check on the shop — even when the user never says \"performance\". Use when the decision is whether store revenue moved and which of orders, order size or returns moved it. Shopify only."
     },
     {
+      "name": "shopify-year-in-review",
+      "path": "ecommerce/shopify/shopify-year-in-review",
+      "category": "ecommerce",
+      "sources": [
+        "Shopify"
+      ],
+      "title": "Shopify Year in Review",
+      "short_description": "Shows how your Shopify year went against last year, which products and months carried it, and what to push or drop next year.",
+      "description": "Use for \"how did the store do this year\", \"Shopify year in review\", \"what were our best sellers this year\", \"what was our best month\", \"how does this year compare to last year\", \"how many new customers did we get this year\", \"how big was Black Friday for us this year\", \"year-end store report\", or \"what should we push or drop next year\" — even when the user never says \"review\". Use at the end of a year or in January, when the decision is what to repeat, fix or drop next year. Shopify only."
+    },
+    {
       "name": "finance-analytics",
       "path": "finance/finance-analytics",
       "category": "finance",
@@ -984,6 +995,34 @@
       "description": "Use for \"how are my Microsoft Shopping campaigns doing\", \"which products sell on Bing\", \"which products should I stop advertising on Microsoft Ads\", \"why aren't my products showing on Bing\", \"what's my ROAS by product on Microsoft Ads\", \"which Bing product searches should I add as negatives\", or \"are my Bing product groups set up right\" — even when the user only says \"Bing Shopping\" or \"product ads\". Microsoft Ads (Bing) only, for accounts running Shopping or product ads."
     },
     {
+      "name": "paid-ads-year-in-review",
+      "path": "marketing-and-ads/paid-ads-year-in-review",
+      "category": "marketing-and-ads",
+      "sources": [
+        "Google Ads",
+        "Facebook Ads (Meta Ads)",
+        "Instagram Ads",
+        "LinkedIn Ads",
+        "TikTok Ads",
+        "Microsoft Ads (Bing Ads)",
+        "Amazon Ads",
+        "Apple Search Ads",
+        "Pinterest Ads",
+        "Snapchat Ads",
+        "X (Twitter) Ads",
+        "Reddit ads",
+        "Quora Ads",
+        "Spotify Ads",
+        "StackAdapt",
+        "Taboola",
+        "Outbrain Amplify",
+        "ChatGPT Ads"
+      ],
+      "title": "Paid Ads Year in Review",
+      "short_description": "Shows how each ad channel did this year, month by month, and which ones to grow, fix or cut next year.",
+      "description": "Use for \"how did our ads do this year\", \"year in review for our ad channels\", \"2026 ads wrap-up\", \"which channels should we keep next year\", \"where did our ad budget go this year\", \"ads recap for the board\", \"annual PPC report\", or \"this year vs last year across our ad platforms\" — even when the user never says \"year in review\". Covers every ad platform the user has connected to Coupler.io, and ends in a shareable dashboard plus a keep, grow, fix or cut call per channel for next year."
+    },
+    {
       "name": "ppc-analytics",
       "path": "marketing-and-ads/ppc-analytics",
       "category": "marketing-and-ads",
@@ -1339,6 +1378,17 @@
       "title": "Live Dashboard from Coupler.io Data",
       "short_description": "Builds a live dashboard over your Coupler.io data that you can reopen every morning and that refreshes on a schedule.",
       "description": "Build a live Cowork artifact (persistent HTML widget) backed by a Coupler.io dataflow. Use this skill whenever the user wants a live dashboard, persistent widget, daily-check page, or interactive explorer over Coupler.io data — including phrases like \"live artifact for Coupler\", \"Coupler dashboard widget\", \"build a widget over a Coupler dataset\", \"Coupler.io live dashboard\", \"build a daily dashboard from a Coupler dataflow\", or any time they ask to render Coupler data in a re-openable view that auto-refreshes. Triggers even when the user does not say \"skill\" or \"artifact\" but describes the same outcome (e.g. \"I want a page I can check every morning that pulls my Coupler data\")."
+    },
+    {
+      "name": "google-calendar-year-in-review",
+      "path": "utilities/google-calendar-year-in-review",
+      "category": "utilities",
+      "sources": [
+        "Google Calendar"
+      ],
+      "title": "Google Calendar Year in Review",
+      "short_description": "Shows how your year of calls added up and which recurring meetings to keep, trim or drop next year.",
+      "description": "Use for \"my year in calls\", \"how much time did I spend in meetings this year\", \"calendar year in review\", \"who do I talk to most\", \"when am I always busy\", \"which recurring meetings should I drop\", \"Google Calendar wrapped\", or any end-of-year look back at someone's own calendar, even when the user never says \"review\". Covers call hours, top meetings, the slot that is never free, top people and which recurring meetings to keep, trim or drop. Google Calendar only."
     },
     {
       "name": "humanizer-remove-ai-writing-patterns",
