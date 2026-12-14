@@ -94,18 +94,32 @@ select * from {{ "/queries/ads_base" }}
 where {{period.filter}} and {{f_campaign.filter}}
 ```
 
-```sql ads_all
-select * from {{ "/queries/ads_base" }}
-```
-
 ```sql ads_kpi
 select * from {{ "/queries/ads_base" }}
 where {{f_campaign.filter}}
 ```
 
+```sql campaign_options
+with t as (
+  select campaign, sum(clicks) as n
+  from {{ "/queries/ads_base" }}
+  where {{period.filter}}
+  group by campaign
+)
+select
+  campaign,
+  n,
+  campaign || ' (' || case
+    when n >= 999500 then regexp_replace(printf(case when n < 99950000 then '%.1f' else '%.0f' end, n / 1e6), '\.0$', '') || 'M'
+    when n >= 1000 then regexp_replace(printf(case when n < 99950 then '%.1f' else '%.0f' end, n / 1e3), '\.0$', '') || 'K'
+    else cast(cast(n as bigint) as varchar)
+  end || ' clicks)' as campaign_label
+from t
+```
+
 {% filter_bar %}
     {% range_calendar id="period" value_column="day" title="Period" default_range="last 90 days" /%}
-    {% dropdown id="f_campaign" data="ads_all" value_column="campaign" label_column="campaign_label" order="campaign_rank" title="Campaign" multiple=true /%}
+    {% dropdown id="f_campaign" data="campaign_options" value_column="campaign" label_column="campaign_label" order="n desc" title="Campaign" multiple=true /%}
 {% /filter_bar %}
 
 {% row card=true %}
@@ -136,29 +150,13 @@ where {{f_campaign.filter}}
 With `queries/ads_base.sql`:
 
 ```sql
-with b as (
-  select
-    cast("Date" as date) as day,
-    coalesce("Campaign Name", '(not set)') as campaign,
-    "Device" as device,
-    "Cost" as cost,
-    "Clicks" as clicks
-  from ppc
-),
-t as (select *, sum(clicks) over (partition by campaign) as n from b),
-c as (
-  select *, case
-    when n >= 999500 then regexp_replace(printf(case when n < 99950000 then '%.1f' else '%.0f' end, n / 1e6), '\.0$', '') || 'M'
-    when n >= 1000 then regexp_replace(printf(case when n < 99950 then '%.1f' else '%.0f' end, n / 1e3), '\.0$', '') || 'K'
-    else cast(cast(n as bigint) as varchar)
-  end as n_short
-  from t
-)
 select
-  * exclude (n, n_short),
-  campaign || ' (' || n_short || ' clicks)' as campaign_label,
-  dense_rank() over (order by n desc, campaign) as campaign_rank
-from c
+  cast("Date" as date) as day,
+  coalesce("Campaign Name", '(not set)') as campaign,
+  "Device" as device,
+  "Cost" as cost,
+  "Clicks" as clicks
+from ppc
 ```
 
 The KPI cards read `ads_kpi`, which leaves out `{{period.filter}}`: the card applies the period itself through `date_range`, and the comparison needs the rows from before the period. A card on a block that is already period-filtered shows no change.
@@ -173,7 +171,7 @@ In short (see **Component reference** at the end for when to use each one, with 
 - `table`: nested `dimension` and `measure` tags; `measure` takes `fmt`, `sort` and `viz` (`bar`, `color`, `delta`, `sparkline`).
 - `row`: puts components side by side (2–4 per row); `card=true` boxes them, e.g. the KPI row.
 - `tabs` / `tab`: switchable sections of one page.
-- `filter_bar`: holds `range_calendar` (dates, `value_column`) and `dropdown` (`data`, `value_column`, `label_column`, `order`, `multiple=true`). A block uses a filter with `where {{<id>.filter}}`. Feed dropdowns from an unfiltered block so their options don't shrink as filters change.
+- `filter_bar`: holds `range_calendar` (dates, `value_column`) and `dropdown` (`data`, `value_column`, `label_column`, `order`, `multiple=true`). A block uses a filter with `where {{<id>.filter}}`. Feed each dropdown from its own options block filtered by the period only, never by the other dropdowns, so its options don't shrink as other filters change.
 - `callout`: a note or warning about the data.
 - Formats (`fmt`, `y_fmt`): `num0`, `num1`, `pct1`, `usd0`, `usd2`, `eur0`…
 
@@ -185,10 +183,12 @@ A filter works by column name: `{{f_device.filter}}` expands to `device = '…'`
 
 - **Use the same column names for shared filters in every base query.** When a global filter (period, device, channel) touches several datasets, give the column the same name and the same values in each one (`day`, `device`, `channel`, with the same `coalesce` default).
 - **Filter each block only on columns its dataset has.** A filter that fits one dataset (country, campaign, landing page) belongs to the blocks of that dataset only. Put its dropdown inside that section's `tab` rather than in the `filter_bar`, so the viewer can see what it affects. The `filter_bar` holds only filters that apply to the whole page.
-- **Show volume in dropdown options.** Add a label and a rank to the base query (see `campaign_label` and `campaign_rank` in the example), then set `label_column` and `order` on the dropdown. The option displays "Campaign A (1.5K clicks)" but filters on the plain value, so the same filter still matches the other datasets.
+- **Show volume in dropdown options.** Give each dropdown its own options block, like `campaign_options` in the example, and set `label_column` and `order` on the dropdown. The option displays "Campaign A (1.5K clicks)" but filters on the plain value, so the same filter still matches the other datasets.
+  - **The options block:** filter it with `{{period.filter}}` and nothing else, then group by the dimension and compute the total and its label. Order the dropdown by the total (`order="n desc"`).
+    - Don't compute the label in the base query with a window function: it then counts all loaded data and ignores the period.
+    - A value with no data in the selected period drops out of the list.
   - **The metric:** count every dropdown on the page by the same metric, the page's main volume metric (sessions, orders, spend). Name it in each option, because a bare number is read as anything from visits to revenue. Put the currency first for money ("$1.2M spend"). Keep the title plain ("Campaign").
   - **Compact numbers:** the dropdown shows `label_column` as plain text, and no `fmt` applies to it. Format the number in SQL with the example's `case`: 987, 1.5K, 570K, 3.8M, 123M.
-  - **Fixed counts:** the counts cover all loaded data and don't change with the other filters.
 
 #### Colour
 
