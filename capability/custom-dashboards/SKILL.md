@@ -25,7 +25,7 @@ Find out what the dashboard is for: the metrics, the breakdowns (by date, campai
 
 Unless the user asks for something else, the first version already includes all of these. Users ask for each one when it's missing:
 
-1. **A period filter and the main dimensions.** A `range_calendar` defaulting to `last 90 days`, plus dropdowns for the 2–3 main breakdowns, in the `filter_bar`. Dropdown options show their volume and are sorted largest first (see **Filters across datasets**).
+1. **A period filter and the main dimensions.** A `range_calendar` defaulting to `last 90 days`, plus dropdowns for the 2–3 main breakdowns, in the `filter_bar`. Dropdown options show their volume in the page's main metric, compact and named ("Paid search (2.2M sessions)"), sorted largest first (see **Filters across datasets**).
 2. **KPI cards compared with the previous period.** Every `big_value` shows the change against the previous period of the same length, with a sparkline where the trend helps. Never drop the comparison; when the data is too short for the default period, shorten the period (see **Window** in Step 2).
 3. **Rates next to counts.** At least one rate KPI (conversion rate, CPC, ROAS) computed from summed parts. Tables show rate columns with a colour scale (see **Colour**).
 4. **A clear structure.** A one-line intro saying what the page is for, the KPI row at the top, then `tabs` by topic when there are more than about two sections, each with charts and a searchable detail table (`search=true`). Titles say what the chart shows ("Sessions per week by channel", not "Trend").
@@ -145,12 +145,20 @@ with b as (
     "Clicks" as clicks
   from ppc
 ),
-t as (select *, sum(clicks) over (partition by campaign) as campaign_total from b)
+t as (select *, sum(clicks) over (partition by campaign) as n from b),
+c as (
+  select *, case
+    when n >= 999500 then regexp_replace(printf(case when n < 99950000 then '%.1f' else '%.0f' end, n / 1e6), '\.0$', '') || 'M'
+    when n >= 1000 then regexp_replace(printf(case when n < 99950 then '%.1f' else '%.0f' end, n / 1e3), '\.0$', '') || 'K'
+    else cast(cast(n as bigint) as varchar)
+  end as n_short
+  from t
+)
 select
-  *,
-  campaign || ' (' || format('{:,}', cast(campaign_total as bigint)) || ')' as campaign_label,
-  dense_rank() over (order by campaign_total desc, campaign) as campaign_rank
-from t
+  * exclude (n, n_short),
+  campaign || ' (' || n_short || ' clicks)' as campaign_label,
+  dense_rank() over (order by n desc, campaign) as campaign_rank
+from c
 ```
 
 The KPI cards read `ads_kpi`, which leaves out `{{period.filter}}`: the card applies the period itself through `date_range`, and the comparison needs the rows from before the period. A card on a block that is already period-filtered shows no change.
@@ -177,7 +185,10 @@ A filter works by column name: `{{f_device.filter}}` expands to `device = '…'`
 
 - **Use the same column names for shared filters in every base query.** When a global filter (period, device, channel) touches several datasets, give the column the same name and the same values in each one (`day`, `device`, `channel`, with the same `coalesce` default).
 - **Filter each block only on columns its dataset has.** A filter that fits one dataset (country, campaign, landing page) belongs to the blocks of that dataset only. Put its dropdown inside that section's `tab` rather than in the `filter_bar`, so the viewer can see what it affects. The `filter_bar` holds only filters that apply to the whole page.
-- **Show volume in dropdown options.** Add a label and a rank to the base query (see `campaign_label` and `campaign_rank` in the example), then set `label_column` and `order` on the dropdown. The option displays "Campaign A (1,500)" but filters on the plain value, so the same filter still matches the other datasets. Keep the title plain ("Campaign") and say once in the intro what the numbers are. The counts cover all loaded data and don't change with the other filters.
+- **Show volume in dropdown options.** Add a label and a rank to the base query (see `campaign_label` and `campaign_rank` in the example), then set `label_column` and `order` on the dropdown. The option displays "Campaign A (1.5K clicks)" but filters on the plain value, so the same filter still matches the other datasets.
+  - **The metric:** count every dropdown on the page by the same metric, the page's main volume metric (sessions, orders, spend). Name it in each option, because a bare number is read as anything from visits to revenue. Put the currency first for money ("$1.2M spend"). Keep the title plain ("Campaign").
+  - **Compact numbers:** the dropdown shows `label_column` as plain text, and no `fmt` applies to it. Format the number in SQL with the example's `case`: 987, 1.5K, 570K, 3.8M, 123M.
+  - **Fixed counts:** the counts cover all loaded data and don't change with the other filters.
 
 #### Colour
 
