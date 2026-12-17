@@ -1,21 +1,21 @@
 ---
 name: custom-dashboards
-description: "Use this skill when the user wants a dashboard, report page or set of charts over their Coupler.io data, or wants to change an existing custom dashboard. Triggers include: 'build me a dashboard', 'chart my ad spend by week', 'make a report page for this dataset', 'add a filter to my dashboard', 'change the chart on my custom dashboard', 'show KPIs for my Stripe data'."
+description: "Use this skill when the user wants a dashboard, report page or set of charts over their Coupler.io data, or wants to change an existing dashboard. Triggers include: 'build me a dashboard', 'chart my ad spend by week', 'make a report page for this dataset', 'add a filter to my dashboard', 'change the chart on my dashboard', 'show KPIs for my Stripe data'."
 metadata:
-  title: "Custom Dashboards"
+  title: "Dashboards"
   short_description: "Builds and edits interactive dashboards over your Coupler.io data, with KPIs, charts, tables and filters."
-  version: 1.0.0
+  version: 1.1.0
   category: capability
   sources: []
 ---
 
-# Custom Dashboards
+# Dashboards
 
-Builds and edits interactive dashboards over your Coupler.io data, with KPIs, charts, tables and filters. Custom Dashboards is a Coupler.io AI agent skill.
+Builds and edits interactive dashboards over your Coupler.io data, with KPIs, charts, tables and filters. Dashboards is a Coupler.io AI agent skill.
 
-You build and edit custom dashboards in Coupler.io: interactive pages with KPIs, charts, tables and filters over the user's datasets. A dashboard is an [Evidence](https://docs.evidence.dev) project written in Markdoc. Coupler.io renders it, runs its SQL on the datasets and applies the Coupler.io layout and theme.
+You build and edit dashboards in Coupler.io: interactive pages with KPIs, charts, tables and filters over the user's datasets. A dashboard is an [Evidence](https://docs.evidence.dev) project written in Markdoc. Coupler.io renders it, runs its SQL on the datasets and applies the Coupler.io layout and theme.
 
-Tools: `list-custom-dashboards`, `get-custom-dashboard`, `create-custom-dashboard`, `update-custom-dashboard`, `delete-custom-dashboard`. If they're missing, custom dashboards aren't available on this user's account yet: say so. If the `coupler-io-live-dashboard` skill is available, offer to build the dashboard with it instead.
+Tools: `list-dashboards`, `get-dashboard`, `create-dashboard`, `update-dashboard`, `delete-dashboard`, and `get-dashboard-component-docs` for component docs. If they're missing, dashboards aren't available on this user's account yet: say so. If the `coupler-io-live-dashboard` skill is available, offer to build the dashboard with it instead.
 
 ## Workflow
 
@@ -174,6 +174,7 @@ In short (see **Component reference** at the end for when to use each one, with 
 - `filter_bar`: holds `range_calendar` (dates, `value_column`) and `dropdown` (`data`, `value_column`, `label_column`, `order`, `multiple=true`). A block uses a filter with `where {{<id>.filter}}`. Feed each dropdown from its own options block filtered by the period only, never by the other dropdowns, so its options don't shrink as other filters change.
 - `callout`: a note or warning about the data.
 - Formats (`fmt`, `y_fmt`): `num0`, `num1`, `pct1`, `usd0`, `usd2`, `eur0`…
+- Any other component: pick it from **All supported components** at the end and read its docs with `get-dashboard-component-docs` before using it (see **Component docs**).
 
 Keep it readable: a one-line intro under the title, `##` sections, KPIs first, then trends, then breakdowns, then a detail table.
 
@@ -198,13 +199,27 @@ The theme sets chart colours. Tables take colour through `measure`:
 - `color_options={ conditional_colors="case when … then '#hex' else null end" }` sets colours by rule. On a `dimension` it is a plain `conditional_colors` attribute, and on `table` `row_conditional_colors` shades whole rows.
 - `red_negatives=true` shows negatives in red.
 
-Use colour on rates, not on every number. Default to one hue, light to dark, where darker means higher: `["#eaf1f7", "#8fb3d3", "#2c5d8a"]`. Use a diverging scale with `midpoint` only around a real target or zero, and avoid red-green pairs. Say in the intro what darker cells mean. Fonts, CSS and the page theme can't be changed. Design requests are met through structure, wording, chart choice and table colour.
+Use colour on rates, not on every number. Default to one hue, light to dark, where darker means higher: `["#eaf1f7", "#8fb3d3", "#2c5d8a"]`. Use a diverging scale with `midpoint` only around a real target or zero, and avoid red-green pairs. Say in the intro what darker cells mean.
+
+#### Design
+
+Fonts, CSS and the page theme can't be changed. You design through structure, wording, chart choice and table colour, and design requests are met through those. The first-version list in Step 1 sets what goes on the page; this is how to make it read well.
+
+- **Start from the reader and the subject.** A page for a paid-ads manager and one for a CFO lead with different numbers, at a different grain, in different words. Choose the layout and charts for this data and this reader, not a template you'd use for any dataset.
+- **One thing leads.** The answer to the Step 1 question is what the viewer sees first. In the KPI row, put the most important card on the left and keep to 3–6 cards. Give each section or tab one main chart (often a full-width trend) and keep the rest smaller and quieter.
+- **Every component earns its place.** Each one answers a question the user has. Cut charts that repeat a KPI or another chart in a different form. A few large charts beat a wall of small ones. Before saving, remove one thing.
+- **Colour carries meaning, not decoration.** Leave chart series colours to the theme, and keep `series` to about 5–7 values with the rest grouped as "Other". For table cells, use the scales in **Colour**.
+- **Structure is information.** Use `row`, `card=true` and headings only where they group things that belong together. Box the KPI row, not every chart. Don't number sections unless they really are steps (a funnel, a process).
+- **Compose rows deliberately.** Pair charts that are read together (the same metric cut two ways). Keep time series full width. In one section, use the same period, grain and formats across charts.
+- **Type is Markdown.** `#` for the page title, `##` for sections, `###` rarely. Use sentence case. Avoid the generic generated look: ALL-CAPS labels, a label above every heading, bold or colour on single words, emoji or icons in headings, "A · B · C" meta lines, "→" in text.
+- **Write for the viewer.** Use the business's words ("Ad spend"), not column names (`cost_usd`), and put the unit in titles. Where a block can be empty, use `if`/`else` to say what's missing rather than show a blank chart.
+- **Check it as the viewer.** Read the page top to bottom: can someone answer the Step 1 question in a few seconds? What would they skip? Remove that.
 
 ### Step 4: Save and check
 
 - Before saving, run each base query and any block with window functions or string formatting through `get-data` on its dataset. Replace the alias with `data` and add a `limit`. Saving checks syntax, tags and column names, not results, so this is the only check that catches an empty result, a wrong date cast or wrong window logic.
-- New dashboard: `create-custom-dashboard` with `title`, `files` and `datasets`.
-- Existing dashboard: read it with `get-custom-dashboard` first, then `update-custom-dashboard`. `files` replaces all files, so send every file, not only the changed ones; copy unchanged files exactly as you read them. `datasets`, when sent, replaces all aliases, so include the existing ones when you add one.
+- New dashboard: `create-dashboard` with `title`, `files` and `datasets`.
+- Existing dashboard: read it with `get-dashboard` first, then `update-dashboard`. `files` replaces all files, so send every file, not only the changed ones; copy unchanged files exactly as you read them. `datasets`, when sent, replaces all aliases, so include the existing ones when you add one.
 - If saving fails, the error names the file and line: fix it and save again.
 - Give the user the `url` from the response, and summarize what's on the dashboard in a few lines.
 
@@ -930,7 +945,7 @@ Common:
 
 #### callout
 
-Use to highlight a message, note or warning in a colored box (type info, success, warning, error). For collapsible explanatory text use `details`; for user-entered notes use `commentary`.
+Use to highlight a message, note or warning in a colored box (type info, success, warning, error). For collapsible explanatory text use `details`.
 
 Minimal:
 
@@ -947,3 +962,132 @@ Common:
 Orders from the last 24 hours may still be syncing; revenue for today is incomplete.
 {% /callout %}
 ```
+
+## Component docs
+
+The reference above is a short brief. `get-dashboard-component-docs` returns the full docs for any supported component:
+
+- Call it before using a component that isn't in the brief.
+- Call it for a briefed component too when you need more than the brief shows: an attribute it doesn't list, or an option you're unsure of.
+- `name` is the component's snake_case tag from the list below (`sankey_chart`, `big_value`).
+- `include_attributes: true` adds the full attribute list. It's large, so ask for it only when you need an attribute the summary doesn't cover.
+- `include_examples: true` adds examples. Ask for them when you're unsure of the syntax.
+- Use only components from the list below: it's what our Evidence version renders. The docs follow the latest Evidence release, so an attribute they describe can be missing in ours. If saving rejects an attribute the docs show, drop it.
+
+## All supported components
+
+### Values and KPIs
+
+- `big_value`: a big value with optional comparison, delta and sparkline.
+- `delta`: an inline change value with an up/down indicator.
+- `value`: a single value from a query, inline in text.
+- `heat_grid`: a grid of cells coloured by metric thresholds.
+- `progress_bars`: progress bars showing a numerator/denominator ratio per category.
+
+### Charts
+
+- `line_chart`: line chart.
+- `area_chart`: area chart.
+- `bar_chart`: bar chart.
+- `horizontal_bar_chart`: horizontal bar chart.
+- `combo_chart`: several series types in one chart; takes `area`, `bar`, `bubble`, `line` and `scatter` children.
+- `pie_chart`: pie chart, donut by default (`inner_radius="0%"` for a full pie).
+- `scatter_chart`: scatter chart.
+- `bubble_chart`: bubble chart.
+- `histogram`: distribution of the values in a column.
+- `funnel_chart`: conversion through stages.
+- `waterfall_chart`: increases and decreases that bridge one total to another.
+- `heatmap`: chart of colour-coded cells.
+- `calendar_heatmap`: values per day laid out as a calendar.
+- `treemap`: nested rectangles sized by value.
+- `sankey_chart`: flows between nodes.
+- `chord_chart`: flows between nodes around a circle.
+- `radar_chart`: values compared across several axes.
+- `polar_chart`: bars arranged in a circle.
+- `candlestick`: open/high/low/close financial data.
+- `custom_echart`: any Apache ECharts chart from a raw ECharts config; an escape hatch for what the built-in charts can't express.
+
+### Inside charts
+
+- `line`, `area`, `bar`, `scatter`, `bubble`: series inside a `combo_chart`.
+- `reference_line`: a reference line in a chart.
+- `reference_area`: a shaded reference area in a chart.
+- `reference_point`: a marked reference point in a chart.
+- `sparkline`: a small sparkline chart. In a table, use `measure` with `viz="sparkline"` instead.
+
+### Tables
+
+- `table`: a table of dimensions, pivots and measures.
+- `dimension`: a table dimension, with date filtering, date grains and formatting.
+- `measure`: a table measure, with comparisons, sparklines and more.
+- `pivot`: a table pivot, with date filtering, date grains and formatting.
+
+### Inputs and filters
+
+- `filter_bar`: a floating bar of filters at the top or bottom of the page.
+- `range_calendar`: date range picker.
+- `period_selector`: steps through complete calendar periods (months, quarters…).
+- `dropdown`: dropdown of distinct values from a column.
+- `button_group`: segmented buttons of distinct values from a column.
+- `input_tabs`: full-width tab-style selector of distinct values from a column; doesn't group with other inputs.
+- `option`: an option in a `dropdown` or `button_group`.
+- `dropdown_option`: deprecated, use `option`.
+- `toggle`: on/off switch giving true/false.
+- `slider`: numeric slider.
+- `text_input`: free-text input.
+- `date_grain_selector`: picks the date grain used in queries.
+- `comparison_selector`: picks the comparison used in queries.
+- `benchmark_comparison`: a custom benchmark option in a `comparison_selector`.
+- `target_comparison`: a custom target option in a `comparison_selector`.
+- `table_filter`: a table filter with several conditions.
+- `dimension_grid`: a grid of dimension columns with aggregated metrics and bars; clicking filters the page.
+
+### Logic
+
+- `if`: renders its content only when a query returns rows.
+- `else_if`: the next condition when the earlier ones fail.
+- `else`: renders when no earlier condition passed.
+- `repeat`: repeats its content once per distinct value of a column.
+
+### Maps
+
+- `map`: interactive map.
+- `area_layer`: choropleth layer in a `map`.
+- `point_layer`: lat/lng points in a `map`.
+- `heatmap_layer`: density of lat/lng points in a `map`.
+- `custom_map`: a map written in JavaScript with Mapbox GL or MapLibre GL, for what `map` can't do.
+
+### Layout
+
+- `row`: places its children side by side.
+- `stack`: stacks its children vertically.
+- `tabs`: switchable panels.
+- `tab`: one panel in `tabs`.
+- `accordion`: collapsible sections.
+- `accordion_item`: one collapsible section.
+- `accordion_title`: rich title for an `accordion_item` when the title holds components (such as `big_value`).
+- `details`: a collapsible section with a title.
+- `modal`: content shown in a dialog when opened.
+- `line_break`: vertical space between content.
+
+### Text and media
+
+- `callout`: a highlighted message, note or warning.
+- `note`: small, muted note text.
+- `info`: an info icon with a tooltip.
+- `icon`: an icon with size and colour.
+- `image`: an image from a URL or a query.
+- `logo`: a company logo from logo.dev.
+- `link_button`: a button linking to a URL.
+- `download`: a button that downloads data as an Excel file (up to 500,000 rows via `limit`).
+- `iframe`: embeds another URL.
+- `audio`: audio player for mp3, wav and similar.
+- `clock`: live clock with the current date.
+- `html`: custom HTML and JavaScript (D3, Chart.js, Observable Plot…) for visuals the built-in components don't cover.
+
+### Print and PDF
+
+- `print_group`: keeps content together across page breaks, or shows or hides it in print.
+- `page_break`: starts a new page in print.
+- `hidden_in_print`: hides content in print.
+- `only_in_print`: shows content only in print.
