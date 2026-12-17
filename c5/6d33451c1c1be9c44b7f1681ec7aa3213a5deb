@@ -1,0 +1,23 @@
+README.md
+  55cb4a5173b37fda 5-12
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.1.8",
+  "base_commit_sha": "c56d33451c1c1be9c44b7f1681ec7aa3213a5deb",
+  "prompts": {
+    "55cb4a5173b37fda": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "b00b98a6-b2a7-47a0-b9f5-4fb904087047",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Peter Laczko <peter.laczko@railsware.com>",
+      "messages": [],
+      "total_additions": 8,
+      "total_deletions": 0,
+      "accepted_lines": 8,
+      "overriden_lines": 0
+    }
+  }
+}

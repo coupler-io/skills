@@ -1,0 +1,19 @@
+skills-index.json
+  s_e7ab24468ca95b::t_9d9eb263407a29 13-21
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "fcc3d51030ecc360084ce3964752546c350df993",
+  "prompts": {},
+  "sessions": {
+    "s_e7ab24468ca95b": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "abeed0f7-0acb-4d22-837e-f36ec0da7ea4",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Olexander Paladiy <olexander.paladiy@railsware.com>"
+    }
+  }
+}
