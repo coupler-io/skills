@@ -38,9 +38,20 @@ Before creating anything, check whether the workspace already has this data. Cre
 2. For each data flow found, call `get-dataflow` and read its sources: the integration, the report or entity, the account and the date range (in `params`).
 3. Decide:
    - **It already has the data** → say which data flow and data set hold it, then use it (`get-data`) or suggest it. Do not create anything.
-   - **It has related data, but not all of it** (a shorter date range, missing fields, another report or account of the same source) → suggest extending the most relevant data flow: change its source with `update-dataflow-source`, add a source with `create-dataflow-source`, or add a data set with `create-dataset`. Say what changes and that its destinations get the new data on the next run, and wait for a yes. Save a version with `save-dataflow-version` first, then preview (Step 14).
+   - **It has related data, but not all of it** (a shorter date range, missing fields, another report or account of the same source) → suggest extending the most relevant data flow: change its source with `update-dataflow-source`, add a source with `create-dataflow-source`, or add a data set with `create-dataset`. Before changing anything, show a short plain-text plan: what exists, the change you recommend, what it affects (its destinations, and whether it needs a full run) and the other option, usually a separate data flow. Then wait for a yes. Save a version with `save-dataflow-version` first, then preview (Step 14).
    - **Several could fit** → list them and ask which one to use or extend.
    - **Nothing relevant** → go to Step 3 and create a new data flow.
+
+Example of the plan:
+
+```
+Google Ads data already exists in "Google Ads – Campaigns → BigQuery", from 1 Jan 2026.
+
+Plan: move its start date to 1 Jan 2025. The next run reloads this data in BigQuery.
+Other option: create a separate data flow for 2025.
+
+Should I go ahead with the plan?
+```
 
 ### Step 3: Check Templates
 
