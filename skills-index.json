@@ -53,9 +53,9 @@
       "path": "capability/refine-prompt",
       "category": "capability",
       "sources": [],
-      "title": "Clarify a Vague Analytics Question",
-      "short_description": "Fills the gaps in a vague question from your data, asks at most one short question, says what it assumed, then answers.",
-      "description": "Use this skill when an analytics request is unclear on the metric, time range, scope (which account, channel or segment) or comparison, before you pull data. It settles what it can from the user's data sets, asks the user at most one short question about what would change the answer, states the defaults it picked for the rest, and then answers. Triggers include vague asks like 'how are my ads doing', 'show me sales data', 'which campaigns performed best', 'is my marketing working'."
+      "title": "Refine an Analytics Question",
+      "short_description": "Turns a vague question like 'how is marketing doing' into a precise one, with the time period, metrics and comparison spelled out.",
+      "description": "Use this skill when the user's request is vague, incomplete, or poorly structured and needs to be sharpened into a detailed, actionable analytics prompt before analysis. Triggers include underspecified asks like 'how's my marketing doing', 'show me sales data', 'what campaigns performed best' — requests missing a time period, explicit metrics, data sources, comparison criteria, or output format."
     },
     {
       "name": "report-generation",
