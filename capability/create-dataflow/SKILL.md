@@ -57,7 +57,7 @@ Should I go ahead with the plan?
 
 Call `list-templates` filtered by the requested source/metric to see if a pre-built template exists.
 
-**If a relevant template matches the user's request closely** → take the fast path. Explain what the template covers and confirm with the user that it matches their intent. On confirmation, call `create-dataflow-from-template` with the template ID. The result is a pre-configured dataflow. Some follow-up may still be needed (destination credentials, target sheet/table) — handle those with `update-dataflow-source` / `update-dataflow-destination`, then jump to Step 14 to verify it. Skip Steps 4–13.
+**If a relevant template matches the user's request closely** → take the fast path. Explain what the template covers and confirm with the user that it matches their intent. On confirmation, call `create-dataflow-from-template` with the template ID. The result is a pre-configured dataflow that may have no credentials yet: read it with `get-dataflow` and, for each source or destination without a credential, resolve one as in Step 6 and set it with `update-dataflow-source` / `update-dataflow-destination`. Set any other missing settings (target sheet/table) the same way, then jump to Step 14 to verify it. Skip Steps 4–13.
 
 **If a template exists but only partially matches** (e.g., right source but wrong entity, or a dashboard template when user just wants raw data) → mention it briefly as an option, but default to proceeding with custom creation. Example: "There's a HubSpot Sales Dashboard template that includes deal data — want me to start from that, or set up a custom dataflow for just the fields you need?"
 
@@ -144,6 +144,8 @@ Examples:
 - "Stripe – Invoices → Google Sheets"
 
 ### Step 12: Confirm or Create
+
+Reads and preview runs need no question. Creating, changing and full runs need a yes, unless the user's request already asked for exactly that.
 
 **Assess request clarity.** A request is "clear" when: the source, entity, destination, and credentials are all unambiguous, and all required parameters could be set from the user's request or sensible defaults.
 

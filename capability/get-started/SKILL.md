@@ -51,8 +51,9 @@ Proceed when you know the source and the job.
 
 1. Call list-templates for the user's source and job.
 2. If a good match exists, use the template path (it is the fastest route to data).
-3. If no match, use the from-scratch path — fetch the create-dataflow skill with get-skill and
-   follow it.
+3. If no match, use the from-scratch path: fetch the create-dataflow skill with get-skill and use
+   it to choose the integration and set its parameters. Connecting, confirming, running and
+   showing the data follow Gates 3 to 5 here, not that skill's steps.
 4. Tell the user which route you chose, in one sentence. Keep momentum.
 
 ## Gate 3 — Connect their source (the make-or-break step)
@@ -149,6 +150,6 @@ conversation. Do not stack further suggestions.
 
 - No feature tours, no capability lists, no pricing talk, no multi-question intake.
 - The chat is home base; the browser step is a one-minute detour, always scripted with a return.
-- Only create or modify things in the user's account after a clear "shall I?" — reads proceed
-  silently.
+- Reads and preview runs need no question. Creating, changing and full runs need a yes, unless
+  the user's request already asked for exactly that.
 - Never present numbers you have not verified against the user's intent as "their data".
