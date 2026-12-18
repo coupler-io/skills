@@ -69,7 +69,7 @@ For each selected dataset, call `get-dataflow` to read its current state — sou
 
 ### 1d. Understand the data structure
 
-Call `get-schema` on each target dataset. If context was generated in Step 0, use the enriched schema directly. Otherwise build a mental mapping between `columnName` (used in SQL) and `label` (used when communicating).
+Call `get-schema` on each target dataset. If context was generated in Step 0, use the enriched schema directly. Otherwise build a mental mapping between `columnName` (used in SQL) and `label` (used when communicating). Take `columnName` verbatim and never assume a pattern. Column names derived from labels routinely contain spaces, dots and punctuation, so **always wrap them in double quotes**: `SELECT "Financial Status", SUM("Total") FROM data GROUP BY "Financial Status"`.
 
 For ecom-specific schemas, watch for these critical column families: `order_id`, `customer_id`/`email`, `created_at`/`processed_at`, `total`/`subtotal`/`tax`/`shipping`, `currency`, `financial_status` (paid/refunded/partially-refunded), `fulfillment_status`, `line_items` (often nested), `discount_codes`, `customer_segment` (new/returning).
 

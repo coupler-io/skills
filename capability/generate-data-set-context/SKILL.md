@@ -33,8 +33,10 @@ All data access goes through the **Coupler.io MCP** server. The tool sequence is
 
 ### SQL basics
 
-- The table is always called **`data`**. Columns are named `col_0`, `col_1`, …
-- Metric columns can be NULL. Use `COALESCE(col_X, 0)` as needed.
+- The table is always called **`data`**. Take every column name from `get-schema`'s `columnName` field and use it verbatim. Never guess it from the label, and never assume a pattern: depending on the account, names are either derived from the label (`Campaign Name`, `Date.1` for a duplicate label, `Untitled` for a blank one) or positional (`col_0`, `col_1`).
+- Names derived from labels routinely contain spaces, dots and punctuation, so **always wrap column names in double quotes**: `SELECT "Campaign Name", "Result [public]" FROM data`. Quotes work for positional names too.
+- If a query fails with "no such column", do not guess a variant. Re-read `get-schema` and run `SELECT * FROM data LIMIT 5` to see the names the table actually has.
+- Metric columns can be NULL. Use `COALESCE("{column}", 0)` as needed.
 
 The profiling steps below will detect which additional conventions (string quoting, missing-value sentinels, fractional metrics, sign conventions) apply to this specific dataset.
 
@@ -57,7 +59,7 @@ SELECT * FROM data LIMIT 5
 
 #### 2c. Detect grain and duplication
 
-SELECT COUNT(*) AS rows, COUNT(DISTINCT {pk_col}) AS distinct_keys FROM data
+SELECT COUNT(*) AS rows, COUNT(DISTINCT "{pk_col}") AS distinct_keys FROM data
 If rows >> distinct_keys, the dataset has row duplication (e.g. multi-value columns flattened into separate rows). Document how to deduplicate.
 
 #### 2d. Profile categorical / dimensional columns
@@ -68,7 +70,7 @@ For each categorical column, decide based on the sample whether querying it will
 - **Skip** if the sample already shows all plausible values (the full value set is evident).
 - **Skip** date/timestamp columns entirely.
 - **Query** everything else:
-SELECT {col_N}, COUNT(*) AS cnt FROM data GROUP BY {col_N} ORDER BY cnt DESC LIMIT 15
+SELECT "{column}", COUNT(*) AS cnt FROM data GROUP BY "{column}" ORDER BY cnt DESC LIMIT 15
 
 #### 2e. Profile numeric / metric columns
 
@@ -78,8 +80,8 @@ For each numeric column, decide based on the sample whether querying it will rev
 - For groups of closely related numeric columns, **query one representative**; skip the rest if it behaves as expected.
 - **Query** everything else. Combine multiple columns into a single query to reduce round-trips:
 SELECT COUNT(*) AS rows,
-SUM({col_A}) AS total_a, MIN({col_A}) AS min_a, MAX({col_A}) AS max_a,
-SUM({col_B}) AS total_b, MIN({col_B}) AS min_b, MAX({col_B}) AS max_b
+SUM("{column_a}") AS total_a, MIN("{column_a}") AS min_a, MAX("{column_a}") AS max_a,
+SUM("{column_b}") AS total_b, MIN("{column_b}") AS min_b, MAX("{column_b}") AS max_b
 FROM data
 
 **Important:** profiling numbers (row counts, totals, percentages, date ranges) are for your understanding only. Do **not** write them into the output — they go stale as the data changes.

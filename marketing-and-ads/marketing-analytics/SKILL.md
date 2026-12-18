@@ -1,7 +1,7 @@
 ---
 name: marketing-analytics
 description: >
-  Analyze marketing performance data using Coupler.io MCP tools (list-dataflows, get-schema, get-data). Use when the user asks to pull or analyze data from Coupler.io dataflows/data sets, generate marketing performance reports, understand campaign ROI, or investigate changes in business metrics. Make sure to use this skill whenever the user mentions Coupler.io data, marketing dashboards, channel comparisons, campaign analysis, or asks questions like "why did conversions drop",
+  Analyze marketing performance data using Coupler.io MCP tools (search-datasets, get-schema, get-data). Use when the user asks to pull or analyze data from Coupler.io dataflows/data sets, generate marketing performance reports, understand campaign ROI, or investigate changes in business metrics. Make sure to use this skill whenever the user mentions Coupler.io data, marketing dashboards, channel comparisons, campaign analysis, or asks questions like "why did conversions drop",
   "which channel has best ROI", "where should I spend more", "what's working",
   "show me my marketing numbers", "pull my latest data", even if they don't
   explicitly say "marketing analytics". For deep paid-ads-only analysis (per-platform
@@ -29,9 +29,9 @@ Analyze marketing performance across channels using data from Coupler.io dataflo
 
 Every analysis needs a live connection to the user's marketing data through Coupler.io. **No live connection, no analysis** — no pasted dashboard screenshots, no channel-performance numbers from memory or an earlier conversation, no benchmarking against generic industry-average CTR/CPA figures in place of the user's actual connected data.
 
-Call `list-dataflows` to check. If it returns nothing, or nothing relevant to what the user is asking about, stop and point the user at the `create-dataflow` skill to connect their marketing data — don't try to walk them through the connection flow yourself.
+Call `search-datasets` with the channels the user named (for example `google ads`, `meta`, `ga4`), or `list-datasets` when they named none. If it returns nothing, or nothing relevant to what the user is asking about, stop and point the user at the `create-dataflow` skill to connect their marketing data — don't try to walk them through the connection flow yourself.
 
-Once at least one relevant dataflow exists, proceed to Step 1.
+Once at least one relevant data set exists, proceed to Step 1.
 
 ## Step 1: Discover and Select Data Sources
 
@@ -39,7 +39,7 @@ Every analysis starts by connecting to the user's data through Coupler.io MCP to
 
 ### 1a. Discover available dataflows
 
-Call `list-dataflows` to see what marketing data the user has connected. Each dataflow represents a data pipeline (e.g., "Google Ads → Claude", "Mailchimp Campaigns", "GA4 Traffic").
+Call `search-datasets` with the channel or platform the user named, or `list-datasets` to browse when they named none. Each data set belongs to a dataflow (`dataflow_name` in the result), and a dataflow represents a data pipeline (e.g., "Google Ads → Claude", "Mailchimp Campaigns", "GA4 Traffic").
 
 ### 1b. Select relevant dataflows with the user
 
@@ -66,20 +66,19 @@ The key: present your *reasoning* for the selection, not just the options. "I pi
 
 ### 1c. Get dataflow details
 
-For each selected dataflow, call `get-dataflow` with its ID. This returns:
+The data set entries from 1a already say how fresh each data set is: `state`, `last_success_run_at` and `last_error`. For each selected dataflow, call `get-dataflow` with its `dataflow_id` for the rest:
 
-- `last_successful_execution_id` — needed for querying data
 - `schedule` — how often the data refreshes (mention this to the user so they know how fresh the data is)
 - `sources` — details about what's connected and whether it's healthy
 
 ### 1d. Understand the data structure
 
-Call `get-schema` with the `executionId` (from `last_successful_execution_id`). This returns column definitions. Pay attention to:
+Call `get-schema` with the data set's `dataset_id`. This returns column definitions. Pay attention to:
 
-- `columnName` — the actual column name used in SQL queries (typically `col_0`, `col_1`, etc.)
+- `columnName` — the exact column name to use in SQL queries. Take it verbatim and never assume a pattern: depending on the account it is derived from the label (`Campaign Name`) or positional (`col_0`).
 - `label` — the human-readable name (e.g., "Campaign Name", "Impressions", "Spend")
 
-Build a mental mapping between labels and columnNames. You'll use columnNames in SQL but labels when communicating with the user.
+Build a mental mapping between labels and columnNames. You'll use columnNames in SQL but labels when communicating with the user. Column names routinely contain spaces, dots and punctuation, so **always wrap them in double quotes**: `SELECT "Campaign Name", SUM("Spend") FROM data GROUP BY "Campaign Name"`.
 
 ### 1e. Sample the data
 
@@ -93,12 +92,12 @@ This verifies column contents match expectations before running complex queries.
 
 **Key SQL rules:**
 
-- Use `columnName` values (col_0, col_1, ...) in SQL, not human-readable labels
+- Use `columnName` values in SQL, in double quotes, not human-readable labels
 - The table is always called `data`
-- SQLite syntax applies (e.g., `||` for string concatenation, no `ILIKE`)
-- Date functions: `date()`, `strftime()`, `julianday()` for date arithmetic
-- Use `CAST(col_X AS REAL)` when aggregating numeric columns that may be stored as text
-- Quoted strings: all string values are stored with embedded double quotes.
+- DuckDB syntax applies (e.g., `||` for string concatenation, `ILIKE` for case-insensitive matching)
+- Date functions: `date_trunc()`, `strftime()`, `date_diff()` and `INTERVAL` arithmetic
+- Use `CAST("{column}" AS DOUBLE)` when aggregating numeric columns that may be stored as text
+- Quoted strings: check the sample for how strings are stored (some sources keep embedded double quotes) before filtering on them.
 - Nullable strings: most columns can be NULL.
 
 For error handling guidance (empty results, stale executions, schema mismatches), read `references/error-handling.md`.

@@ -60,16 +60,22 @@ Proceed when you know the source and the job.
 Connecting a source requires authorizing it in a browser — this cannot be done inside the chat.
 Most new users abandon here, so script it as a guided round-trip, never a dead stop.
 
-1. Call list-credentials with the provider for their source. If a credential already exists,
-   confirm it and skip to Gate 4.
-2. If none exists, the response includes a setup URL for that source. Share it inline in your
-   own message as a link, and set expectations:
-   > "To pull your [source] data I need you to authorize it once — it takes about a minute in
-   > your browser. Here's your direct connect link: [Connect source](the setup URL from the
-   > list-credentials response)."
-3. Give them the return script:
-   > "When you've authorized it, come back here and just say **done** — I'll pick up right where
-   > we left off."
+1. Call get-integration for their source and take its `credential_provider`. If it is empty, the
+   source needs no credential: skip to Gate 4. Otherwise call list-credentials with that value as
+   `provider`. If an active credential already exists, confirm it and skip to Gate 4.
+2. If none exists, the response includes a `setup_url` that opens the connect page for that
+   source. Set expectations in one line, then always put the `setup_url` on a new line of its
+   own, with nothing else on that line, exactly as returned. In the Coupler.io app a link alone
+   on its line shows as a connect block that users notice; inside a sentence it shows as a small
+   inline link:
+   > "To pull your [source] data I need you to authorize it once. It takes about a minute in
+   > your browser:"
+   >
+   > {setup_url}
+3. Give them the return script. Do not mention a button, card or window: some clients show only
+   the URL.
+   > "Connect it there, then come back and just say **done**. I'll pick up right where we left
+   > off."
 4. On their return: call list-credentials again to verify, confirm success in one warm line, and
    move straight to Gate 4 — ask nothing else.
 

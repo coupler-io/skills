@@ -48,19 +48,9 @@ Call `list-integrations(type: "source")` to verify the requested source is avail
 
 **If source is available** → record the `integration_key` and proceed.
 
-### Step 4: Resolve Source Credentials
+### Step 4: Get Source Configuration Details
 
-Call `list-credentials` filtered by the source provider/type.
-
-| Scenario | Action |
-|----------|--------|
-| Exactly one credential | Use it automatically. Inform the user which credential you're using. |
-| No credentials | Stop. Tell the user to connect their account in Coupler.io Sources → Connect Source. |
-| Multiple credentials | List them with names. Ask the user to pick one. Wait for response. |
-
-### Step 5: Get Source Configuration Details
-
-Call `get-integration(type: "source", key: <integration_key>)` to retrieve the full parameter schema: entities/reports, required vs optional params, field options, date filters, defaults, validation rules, and conditional logic.
+Call `get-integration(type: "source", key: <integration_key>)` to retrieve the full parameter schema: entities/reports, required vs optional params, field options, date filters, defaults, validation rules, and conditional logic. Record its `credential_provider`: Step 5 needs it.
 
 Use this schema to:
 
@@ -69,12 +59,30 @@ Use this schema to:
 - Determine available date filter macros
 - Understand field selection options
 
+### Step 5: Resolve Source Credentials
+
+If `credential_provider` from Step 4 is empty, the source needs no credential. Go to Step 6.
+
+Otherwise call `list-credentials` with `provider` set to that `credential_provider` value.
+
+| Scenario | Action |
+|----------|--------|
+| Exactly one active credential | Use it automatically. Inform the user which credential you're using. |
+| Multiple active credentials | List them with names. Ask the user to pick one. Wait for response. |
+| No active credential (none, or only ones with status `error`) | Do not stop. Share the connect link, as below, and wait. |
+
+**Connect link.** The `list-credentials` response includes a `setup_url` that opens the connect page for this provider. Always put it on a new line of its own, with nothing else on that line, right after a one-line lead-in, exactly as returned. In the Coupler.io app a link alone on its line shows as a connect block that users notice; inside a sentence it shows as a small inline link. Do not build, shorten or relabel the URL, and do not describe a path through the Coupler.io UI. Then add: "Connect it there, then tell me when it's done." Do not mention a button, card or window: some clients show only the URL.
+
+When the user says it's done, call `list-credentials` again with the same `provider`. If the credential is there, continue from where the setup paused and ask nothing else. If it is not, say so and ask which workspace they connected it in.
+
+Never create a source without an active credential.
+
 ### Step 6: Configure Source Parameters
 
-Based on the schema from Step 5 and the user's request:
+Based on the schema from Step 4 and the user's request:
 
 1. **Set required parameters** — map user intent to exact parameter values from the schema. If a required parameter can't be inferred from the request and has no sensible default, ask the user.
-2. **Resolve dynamic dropdowns** — for any parameter the schema flags `resolve_options_with_tool: true`, call `get-integration-field-options` and pass the values listed in `options_depends_on`. The response gives the actual valid options (Salesforce object names, Google Ads account IDs, Stripe entity types, etc.). Pick from those — do not invent values; the API will reject anything not on the list.
+2. **Resolve dynamic dropdowns** — for any parameter the schema flags `resolve_options_with_tool: true`, call `get-integration-field-options` and pass the values listed in `options_depends_on`. The response gives the actual valid options (Salesforce object names, Google Ads account IDs, Stripe entity types, etc.). Pick from those and pass the option objects as is, with all their keys (not just `value` and `label`). Do not invent values; the API will reject anything not on the list.
 3. **Set optional parameters** — apply sensible defaults. If you set any non-obvious optional parameters, briefly explain what you chose and why.
 4. **Set date filters** — if the source supports date filtering and the user specified a range, map it. Use macros when appropriate:
    - `{{today}}`, `{{yesterday}}`
@@ -92,15 +100,15 @@ If the user hasn't specified a destination, ask. Present common options from the
 
 **If destination is available** → record the `integration_key` and proceed.
 
-### Step 8: Resolve Destination Credentials
+### Step 8: Get Destination Configuration Details
 
-Same logic as Step 4, but for the destination provider/type.
+Call `get-integration(type: "destination", key: <integration_key>)` to retrieve destination parameter schema. Record its `credential_provider`.
 
-### Step 9: Get Destination Configuration Details
+### Step 9: Resolve Destination Credentials and Configure
 
-Call `get-integration(type: "destination", key: <integration_key>)` to retrieve destination parameter schema.
+Resolve the destination credential with the same logic as Step 5, using the destination's `credential_provider`.
 
-Configure destination parameters based on the schema and user's request (e.g., spreadsheet URL, sheet name, BigQuery dataset/table, write mode). For any parameter flagged `resolve_options_with_tool: true` (BigQuery dataset list, available Google Sheets, Snowflake schema list, etc.), call `get-integration-field-options` to fetch the valid options before picking a value.
+Then configure destination parameters based on the schema and user's request (e.g., spreadsheet URL, sheet name, BigQuery dataset/table, write mode). For any parameter flagged `resolve_options_with_tool: true` (BigQuery dataset list, available Google Sheets, Snowflake schema list, etc.), call `get-integration-field-options` to fetch the valid options before picking a value.
 
 ### Step 10: Generate Dataflow Name
 
@@ -141,6 +149,12 @@ Execute in sequence:
 
 If any step fails, report the error clearly. Do not proceed to the next step on failure.
 
+**Grouping rule: one dataflow per client, never per entity.** The unit is the client (tenant, account), not the data entity or the report:
+- **One client, several entities or reports** (a client's multiple Google Ads reports; QuickBooks and Stripe for the same company) → **one dataflow, each attached as a separate source**: `create-dataflow` once, then `create-dataflow-source` per entity with the same `dataflow_id`. Name it for the client.
+- **Different clients, and ad accounts that usually belong to different clients** → **a separate dataflow each.** Never mix two clients' data in one dataflow.
+
+Default to one per client. When the split is genuinely unclear, ask the user how they want it grouped. The failure to avoid is one dataflow per entity of a single client.
+
 ### Step 13: Preview and Verify
 
 Test the configuration with a preview run before anyone waits on a full one. A preview samples each source quickly and writes nothing to the destination, so run it without asking.
@@ -169,14 +183,19 @@ If the user wants to modify source or destination configuration after the datafl
 - Use `update-dataflow-source` or `update-dataflow-destination` with the relevant `id` and new `params`
 - These tools merge new params with existing ones — you don't need to resend the full configuration
 - After changing a source, preview again (Step 13) before offering a full run
+- To stop or resume a source or destination, set `lifecycle_state` (`active`, `paused` or `disabled`), not `enabled`
 
 ## Error Handling
 
 **Source not found:**
 > Source "{name}" is not available in your Coupler.io account. Available sources include: {list top relevant matches}. Would you like to use one of these?
 
-**No credentials:**
-> No credentials connected for {source_name}. Connect your account in Coupler.io → Settings → Connections, then try again.
+**No credentials** (see Step 5; `{setup_url}` is the exact URL from `list-credentials`):
+> Connect your {source_name} account to continue:
+>
+> {setup_url}
+>
+> Connect it there, then tell me when it's done.
 
 **Invalid parameter value:**
 > The value "{value}" isn't valid for {param_name}. Available options: {list from schema}. Which should I use?

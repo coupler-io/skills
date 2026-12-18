@@ -31,7 +31,7 @@ When you detect an anomaly, work through these diagnostic questions in order:
 ### 1. Is it a data problem?
 
 Check first before assuming the business changed:
-- Did the dataflow run successfully? (Check execution status from `get-dataflow`)
+- Did the dataflow run successfully? (Check the data set's `state`, `last_error` and `last_success_run_at` from `list-datasets`)
 - Are there gaps in the date range? (`SELECT DISTINCT date_col FROM data ORDER BY date_col`)
 - Does the row count look normal compared to prior periods?
 - Did column formats change? (e.g., a metric that was in dollars is now in cents)
