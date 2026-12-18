@@ -96,10 +96,11 @@ Based on the schema from Step 5 and the user's request:
 1. **Set required parameters** — map user intent to exact parameter values from the schema. If a required parameter can't be inferred from the request and has no sensible default, ask the user.
 2. **Resolve dynamic dropdowns** — for any parameter the schema flags `resolve_options_with_tool: true`, call `get-integration-field-options` and pass the values listed in `options_depends_on`. The response gives the actual valid options (Salesforce object names, Google Ads account IDs, Stripe entity types, etc.). Pick from those and pass the option objects as is, with all their keys (not just `value` and `label`). Do not invent values; the API will reject anything not on the list.
 3. **Set optional parameters** — apply sensible defaults. If you set any non-obvious optional parameters, briefly explain what you chose and why.
-4. **Set date filters** — if the source supports date filtering and the user specified a range, map it. Use macros when appropriate:
-   - `{{today}}`, `{{yesterday}}`
-   - `{{7daysago}}`, `{{30daysago}}`, `{{60daysago}}`, `{{90daysago}}`
-   - `{{startofweek}}`, `{{startofmonth}}`, `{{startofquarter}}`, `{{startofyear}}`
+4. **Set date filters** — if the source supports date filtering and the user specified a range, map it. Use macros when appropriate, so a scheduled data flow keeps moving its window. A macro is a name in double curly braces, and the name follows one of three patterns (units: `day`, `week`, `month`, `quarter`, `year`, `hour`):
+   - `today`, `yesterday`, `tomorrow`
+   - a number, a unit, then `ago` or `fromnow`: `{{7daysago}}`, `{{30daysago}}`, `{{2weeksago}}`, `{{3monthsago}}`, `{{1yearago}}`
+   - `this`, `last` or `next`, a unit, then `start` or `end`: `{{thisweekstart}}`, `{{thismonthstart}}`, `{{thisquarterstart}}`, `{{thisyearstart}}`, `{{lastmonthstart}}`, `{{lastmonthend}}`
+   - Any other name is not a macro. A date field rejects it, and anywhere else it becomes an empty value when the data flow runs.
    - If no date range specified and dates are optional, use a sensible default (typically last 30 days for analytics sources, or omit for CRM-type sources where users usually want all records or filtered not by date).
 
 ### Step 8: Validate Destination Integration
