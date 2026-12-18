@@ -1,0 +1,19 @@
+capability/custom-dashboards/SKILL.md
+  s_137876e4bf665d::t_96c69b177055b5 32,173,235
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "be2504e8d6b0a8d6e57f85eb9b9d9f1415474712",
+  "prompts": {},
+  "sessions": {
+    "s_137876e4bf665d": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "887f4925-d9fb-4581-ab34-dc1a4741fc54",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Olexander Paladiy <olexander.paladiy@railsware.com>"
+    }
+  }
+}
