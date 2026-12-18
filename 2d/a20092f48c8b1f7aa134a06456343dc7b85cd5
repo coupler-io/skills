@@ -1,0 +1,19 @@
+capability/create-dataflow/SKILL.md
+  s_bd6053e2297c92::t_0aadfb0bdf6b6d 38,41-43,45
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "2da20092f48c8b1f7aa134a06456343dc7b85cd5",
+  "prompts": {},
+  "sessions": {
+    "s_bd6053e2297c92": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "02f1ce16-1243-4be4-8947-6308f589d4ad",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "Olexander Paladiy <olexander.paladiy@railsware.com>"
+    }
+  }
+}
