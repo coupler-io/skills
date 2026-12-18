@@ -149,11 +149,12 @@ Execute in sequence:
 
 If any step fails, report the error clearly. Do not proceed to the next step on failure.
 
-**Grouping rule: one dataflow per client, never per entity.** The unit is the client (tenant, account), not the data entity or the report:
+**Grouping rule: group by what the user reports on, never one dataflow per entity.** The unit is usually the client (tenant, account), not the data entity or the report:
 - **One client, several entities or reports** (a client's multiple Google Ads reports; QuickBooks and Stripe for the same company) → **one dataflow, each attached as a separate source**: `create-dataflow` once, then `create-dataflow-source` per entity with the same `dataflow_id`. Name it for the client.
-- **Different clients, and ad accounts that usually belong to different clients** → **a separate dataflow each.** Never mix two clients' data in one dataflow.
+- **Different clients, and ad accounts that usually belong to different clients** → **a separate dataflow each, by default**, so one client's data does not end up in another client's reports.
+- **All clients on purpose** (an agency's cross-client overview, totals across every account) → **one dataflow with a source per client account** is right. Name it for the overview, and make sure each client can still be told apart in the data, for example by an account column.
 
-Default to one per client. When the split is genuinely unclear, ask the user how they want it grouped. The failure to avoid is one dataflow per entity of a single client.
+When the user has not said whether they want clients separate or together, ask. The failure to avoid is one dataflow per entity of a single client.
 
 ### Step 13: Preview and Verify
 
