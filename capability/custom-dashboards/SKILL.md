@@ -28,9 +28,9 @@ Unless the user asks for something else, the first version already includes all 
 1. **A period filter and the main dimensions.** A `range_calendar` defaulting to `last 90 days`, plus dropdowns for the 2–3 main breakdowns, in the `filter_bar`. Dropdown options show their volume in the page's main metric, compact and named ("Paid search (2.2M sessions)"), sorted largest first (see **Filters across datasets**).
 2. **KPI cards compared with the previous period.** Every `big_value` shows the change against the previous period of the same length, with a sparkline where the trend helps. Never drop the comparison; when the data is too short for the default period, shorten the period (see **Window** in Step 2).
 3. **Rates next to counts.** At least one rate KPI (conversion rate, CPC, ROAS) computed from summed parts. Tables show rate columns with a colour scale (see **Colour**).
-4. **A clear structure.** A one-line intro saying what the page is for, the KPI row at the top, then `tabs` by topic when there are more than about two sections, each with charts and a searchable detail table (`search=true`). Titles say what the chart shows ("Sessions per week by channel", not "Trend").
-   - Each topic or dataset outside the main story gets its own `tab` (store performance, paid marketing, pages), holding its own KPIs, filters and notes. Don't add sections below the tabs or between them; only footnotes may follow the `tabs` block.
-   - The KPI row above the tabs holds only page-wide KPIs that the global filters apply to.
+4. **A clear structure.** A one-line intro saying what the page is for, the KPI row at the top, then a `##` section per topic, each with charts and a searchable detail table (`search=true`). Titles say what the chart shows ("Sessions per week by channel", not "Trend").
+   - Each topic or dataset outside the main story gets its own `##` section (store performance, paid marketing, pages), holding its own KPIs, filters and notes. Put the sections one after another; use `tabs` only when the user asks for them.
+   - The KPI row at the top holds only page-wide KPIs that the global filters apply to.
 5. **A data check, with caveats on the page.** The coverage and grain check from Step 2, and a short `callout` wherever a number needs explaining ("event counts, not people", "the latest month is incomplete").
    - Never write data-dependent facts as fixed text: no date ranges ("Jan 2025 – Dec 2026"), month counts ("7 months"), totals or "latest month" names in the intro, titles or callouts. The data refreshes and the text goes stale.
    - Describe the data generically ("monthly data", "covers a shorter history than the store data"), or show the live value with a `value` tag that reads it from the data.
@@ -46,7 +46,7 @@ Unless the user asks for something else, the first version already includes all 
      - **Start with the default** (`last 90 days`) when the data covers at least twice that.
      - **Otherwise shorten it** in whole units of the grain, to the longest period that still fits twice. Daily data steps down to `last 30 days`, then `last 7 days`. Weekly data steps down to `last 4 weeks`, then `previous week`. Monthly data steps down to `last 3 months`, then `previous month`.
      - **The shortest period is one unit of the grain** against the unit before it, for example `previous month` against the month before. Use whole units so a partial current month isn't compared with a full one.
-     - **When a dataset can't follow the page's period**, for example monthly data on a page with a 7-day default, give its cards their own `date_range` with the chosen period. Name that period in the comparison `text` ("vs previous month") and in the tab's note.
+     - **When a dataset can't follow the page's period**, for example monthly data on a page with a 7-day default, give its cards their own `date_range` with the chosen period. Name that period in the comparison `text` ("vs previous month") and in the section's note.
      - **Offer to extend the source's start date** so the default period works next time.
    - **Thin months.** A month with far fewer rows or a much lower metric than its neighbours, or than another dataset from the same source, is usually incomplete, not a real drop. A source that requests many high-cardinality dimensions together (city, age, gender, page URL) can return far fewer rows. Say so on the page, and offer to remove dimensions the dashboard doesn't use.
 
@@ -183,7 +183,7 @@ Keep it readable: a one-line intro under the title, `##` sections, KPIs first, t
 A filter works by column name: `{{f_device.filter}}` expands to `device = '…'` or `device in (…)` using the dropdown's `value_column`, in whatever block it is placed. So:
 
 - **Use the same column names for shared filters in every base query.** When a global filter (period, device, channel) touches several datasets, give the column the same name and the same values in each one (`day`, `device`, `channel`, with the same `coalesce` default).
-- **Filter each block only on columns its dataset has.** A filter that fits one dataset (country, campaign, landing page) belongs to the blocks of that dataset only. Put its dropdown inside that section's `tab` rather than in the `filter_bar`, so the viewer can see what it affects. The `filter_bar` holds only filters that apply to the whole page.
+- **Filter each block only on columns its dataset has.** A filter that fits one dataset (country, campaign, landing page) belongs to the blocks of that dataset only. Put its dropdown at the top of that dataset's `##` section rather than in the `filter_bar`, so the viewer can see what it affects. The `filter_bar` holds only filters that apply to the whole page.
 - **Show volume in dropdown options.** Give each dropdown its own options block, like `campaign_options` in the example, and set `label_column` and `order` on the dropdown. The option displays "Campaign A (1.5K clicks)" but filters on the plain value, so the same filter still matches the other datasets.
   - **The options block:** filter it with `{{period.filter}}` and nothing else, then group by the dimension and compute the total and its label. Order the dropdown by the total (`order="n desc"`).
     - Don't compute the label in the base query with a window function: it then counts all loaded data and ignores the period.
@@ -206,7 +206,7 @@ Use colour on rates, not on every number. Default to one hue, light to dark, whe
 Fonts, CSS and the page theme can't be changed. You design through structure, wording, chart choice and table colour, and design requests are met through those. The first-version list in Step 1 sets what goes on the page; this is how to make it read well.
 
 - **Start from the reader and the subject.** A page for a paid-ads manager and one for a CFO lead with different numbers, at a different grain, in different words. Choose the layout and charts for this data and this reader, not a template you'd use for any dataset.
-- **One thing leads.** The answer to the Step 1 question is what the viewer sees first. In the KPI row, put the most important card on the left and keep to 3–6 cards. Give each section or tab one main chart (often a full-width trend) and keep the rest smaller and quieter.
+- **One thing leads.** The answer to the Step 1 question is what the viewer sees first. In the KPI row, put the most important card on the left and keep to 3–6 cards. Give each section one main chart (often a full-width trend) and keep the rest smaller and quieter.
 - **Every component earns its place.** Each one answers a question the user has. Cut charts that repeat a KPI or another chart in a different form. A few large charts beat a wall of small ones. Before saving, remove one thing.
 - **Colour carries meaning, not decoration.** Leave chart series colours to the theme, and keep `series` to about 5–7 values with the rest grouped as "Other". For table cells, use the scales in **Colour**.
 - **Structure is information.** Use `row`, `card=true` and headings only where they group things that belong together. Box the KPI row, not every chart. Don't number sections unless they really are steps (a funnel, a process).
@@ -232,7 +232,7 @@ Fonts, CSS and the page theme can't be changed. You design through structure, wo
 - Putting KPI cards with a comparison on a period-filtered block: the previous period has no rows.
 - Dropping the comparison because the data is short: shorten the period to whole units of the grain instead.
 - Writing dates, month counts or totals into the intro or a callout: they go stale on the next refresh.
-- Adding a section after the tabs: give a separate topic or dataset its own tab.
+- Splitting topics into `tabs` by default: give each topic or dataset its own `##` section unless the user asks for tabs.
 - Filtering by month-start dates: the first month of the period drops out. Use the month's last day.
 - Putting a filter in a block whose dataset lacks the column, or naming the column differently in another dataset.
 - `FILTER (WHERE …)` in a component expression, or commas between keys in an object attribute.
