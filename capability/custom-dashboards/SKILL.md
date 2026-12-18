@@ -29,7 +29,7 @@ Unless the user asks for something else, the first version already includes all 
 2. **KPI cards compared with the previous period.** Every `big_value` shows the change against the previous period of the same length, with a sparkline where the trend helps. Never drop the comparison; when the data is too short for the default period, shorten the period (see **Window** in Step 2).
 3. **Rates next to counts.** At least one rate KPI (conversion rate, CPC, ROAS) computed from summed parts. Tables show rate columns with a colour scale (see **Colour**).
 4. **A clear structure.** A one-line intro saying what the page is for, the KPI row at the top, then a `##` section per topic, each with charts and a searchable detail table (`search=true`). Titles say what the chart shows ("Sessions per week by channel", not "Trend").
-   - Each topic or dataset outside the main story gets its own `##` section (store performance, paid marketing, pages), holding its own KPIs, filters and notes. Put the sections one after another; don't split topics into `tabs`.
+   - Each topic or dataset outside the main story gets its own `##` section (store performance, paid marketing, pages), holding its own KPIs, filters and notes. Put the sections one after another; use `tabs` only when the user asks for them.
    - The KPI row at the top holds only page-wide KPIs that the global filters apply to.
 5. **A data check, with caveats on the page.** The coverage and grain check from Step 2, and a short `callout` wherever a number needs explaining ("event counts, not people", "the latest month is incomplete").
    - Never write data-dependent facts as fixed text: no date ranges ("Jan 2025 – Dec 2026"), month counts ("7 months"), totals or "latest month" names in the intro, titles or callouts. The data refreshes and the text goes stale.
@@ -170,7 +170,7 @@ In short (see **Component reference** at the end for when to use each one, with 
 - `pie_chart`: `category`, `value`, optional `pct=true`.
 - `table`: nested `dimension` and `measure` tags; `measure` takes `fmt`, `sort` and `viz` (`bar`, `color`, `delta`, `sparkline`).
 - `row`: puts components side by side (2–4 per row); `card=true` boxes them, e.g. the KPI row.
-- `tabs` / `tab`: switchable views of one topic. Topics get `##` sections, not tabs.
+- `tabs` / `tab`: switchable sections of one page.
 - `filter_bar`: holds `range_calendar` (dates, `value_column`) and `dropdown` (`data`, `value_column`, `label_column`, `order`, `multiple=true`). A block uses a filter with `where {{<id>.filter}}`. Feed each dropdown from its own options block filtered by the period only, never by the other dropdowns, so its options don't shrink as other filters change.
 - `callout`: a note or warning about the data.
 - Formats (`fmt`, `y_fmt`): `num0`, `num1`, `pct1`, `usd0`, `usd2`, `eur0`…
@@ -232,7 +232,7 @@ Fonts, CSS and the page theme can't be changed. You design through structure, wo
 - Putting KPI cards with a comparison on a period-filtered block: the previous period has no rows.
 - Dropping the comparison because the data is short: shorten the period to whole units of the grain instead.
 - Writing dates, month counts or totals into the intro or a callout: they go stale on the next refresh.
-- Splitting topics into `tabs`: give each topic or dataset its own `##` section instead.
+- Splitting topics into `tabs` by default: give each topic or dataset its own `##` section unless the user asks for tabs.
 - Filtering by month-start dates: the first month of the period drops out. Use the month's last day.
 - Putting a filter in a block whose dataset lacks the column, or naming the column differently in another dataset.
 - `FILTER (WHERE …)` in a component expression, or commas between keys in an object attribute.
