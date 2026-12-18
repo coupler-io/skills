@@ -1,0 +1,23 @@
+README.md
+  s_bd6053e2297c92::t_9e630b191f57f2 312
+capability/refine-prompt/SKILL.md
+  s_bd6053e2297c92::t_1810369bea17be 3,5-6,11,13,15,17,19-23,25,29,31
+skills-index.json
+  s_bd6053e2297c92::t_af0eee51ce44f4 56-58
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "cdd3d1679f2466ae392fbc2dddc8f8f2441dd753",
+  "prompts": {},
+  "sessions": {
+    "s_bd6053e2297c92": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "02f1ce16-1243-4be4-8947-6308f589d4ad",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "Olexander Paladiy <olexander.paladiy@railsware.com>"
+    }
+  }
+}
