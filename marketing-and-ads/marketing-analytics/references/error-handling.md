@@ -7,20 +7,20 @@ Common failure modes when using Coupler.io MCP tools, and how to handle each.
 When `get-data` returns no rows:
 
 1. **Check if it's a filter problem.** Re-run the query without date or category filters. If you get rows back, the filter was too narrow — adjust it and tell the user what range actually has data.
-2. **Check if it's a column problem.** The column you're filtering on might have a different format than expected (e.g., dates as "2024/03/15" instead of "2024-03-15"). Sample the data with `SELECT DISTINCT col_X FROM data LIMIT 20` to see actual values.
+2. **Check if it's a column problem.** The column you're filtering on might have a different format than expected (e.g., dates as "2024/03/15" instead of "2024-03-15"). Sample the data with `SELECT DISTINCT "{column}" FROM data LIMIT 20` to see actual values.
 3. **Check if the dataflow is empty.** Run `SELECT COUNT(*) FROM data`. If zero, the dataflow has no data at all — tell the user their pipeline may not be syncing.
 
 What to say: "I queried [dataflow name] for [what you were looking for] but got no results. Here's what I checked: [brief explanation]. The most likely reason is [your best guess]. Want me to try [alternative approach]?"
 
 Never present an empty result as "no activity" without first ruling out query/data issues.
 
-## Stale Execution IDs
+## Stale Data
 
-The `last_successful_execution_id` from `get-dataflow` might be old if the dataflow hasn't run recently or has been failing.
+A data set's `last_success_run_at` (from `search-datasets` or `list-datasets`) might be old if the dataflow hasn't run recently or has been failing. Its `state` and `last_error` say whether the last run failed.
 
 Signs of staleness:
-- The `schedule` says daily but the execution timestamp is >2 days old
-- The `schedule` says hourly but the execution is >6 hours old
+- The `schedule` from `get-dataflow` says daily but `last_success_run_at` is >2 days old
+- The `schedule` says hourly but `last_success_run_at` is >6 hours old
 
 What to do:
 1. Note the data freshness to the user: "This data was last refreshed on [date/time], which is [N days/hours] ago."
@@ -37,21 +37,19 @@ When `get-schema` returns columns that don't match what you expect:
 
 ## SQL Syntax Errors
 
-Coupler.io uses SQLite. Common mistakes:
+`get-data` runs DuckDB SQL. Common mistakes:
 
 | Wrong | Right | Why |
 |-------|-------|-----|
-| `ILIKE` | `LIKE` (with `LOWER()`) | SQLite has no ILIKE |
-| `DATE_TRUNC('week', col)` | `strftime('%W', col)` | SQLite uses strftime |
-| `col_1 / col_2` on text columns | `CAST(col_1 AS REAL) / CAST(col_2 AS REAL)` | Numeric columns may be stored as text |
-| `INTERVAL '7 days'` | `date(col, '-7 days')` | SQLite date arithmetic syntax |
-| `STRING_AGG` | `GROUP_CONCAT` | SQLite aggregate function name |
+| `SELECT Campaign Name FROM data` | `SELECT "Campaign Name" FROM data` | Column names can contain spaces and punctuation; always double-quote them |
+| A name guessed from the label | The `columnName` from `get-schema`, verbatim | Labels and column names can differ |
+| `"Clicks" / "Impressions"` on text columns | `CAST("Clicks" AS DOUBLE) / CAST("Impressions" AS DOUBLE)` | Numeric columns may be stored as text |
 
 If a query fails, check the error message, fix the syntax, and retry. Don't ask the user to debug SQL.
 
 ## Dataflow Not Found
 
-If `list-dataflows` returns no results, or doesn't include a dataflow the user expects:
+If `search-datasets` or `list-datasets` returns no results, or doesn't include a dataflow the user expects:
 
 1. The user may not have connected that data source yet in Coupler.io.
 2. The dataflow name might not match what the user calls it — "our Google data" might be listed as "gads_perf_weekly".

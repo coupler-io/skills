@@ -64,7 +64,7 @@ Call `get-dataflow` for each candidate. Note `schedule` (data freshness), source
 
 ### 1d. Understand the data structure
 
-Call `get-schema` on each target dataset. If context was generated in Step 0, use the enriched schema directly.
+Call `get-schema` on each target dataset. If context was generated in Step 0, use the enriched schema directly. Otherwise build a mental mapping between `columnName` (used in SQL) and `label` (used when communicating). Take `columnName` verbatim and never assume a pattern. Column names derived from labels routinely contain spaces, dots and punctuation, so **always wrap them in double quotes**: `SELECT "Account Code", SUM("Amount") FROM data GROUP BY "Account Code"`.
 
 For finance schemas, watch for these critical column families: account/account_code (chart of accounts), entity_id/subsidiary, currency, transaction_date/posting_date, amount (signed: positive = credit, varies by source), invoice_status (paid/open/voided), customer_id, plan_id, billing_period_start/end, refund flags.
 

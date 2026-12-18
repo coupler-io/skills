@@ -60,13 +60,13 @@ Call `get-integration(type: "source", key: "google-ads")` and read the `entity` 
 
 ### Step 3: Resolve Credentials and Ad Account
 
-Call `list-credentials` for the `google_ads` provider.
+Call `list-credentials` with `provider: "google_ads"`.
 
 | Scenario | Action |
 |---|---|
-| Exactly one credential | Use it. Say which. |
-| No credentials | Stop. The response includes a setup URL — share it and guide the connect round-trip. |
-| Multiple credentials | List them by name and ask which. |
+| Exactly one active credential | Use it. Say which. |
+| No active credential | Do not stop. Always put the response's `setup_url` on a new line of its own, with nothing else on that line, exactly as returned (in the Coupler.io app that line shows as a connect block), then add: "Connect it there, then tell me when it's done." When the user is back, call `list-credentials` again and continue. |
+| Multiple active credentials | List them by name and ask which. |
 
 The `adAccounts` param is required for Custom GAQL and is flagged `resolve_options_with_tool: true` with `options_requires_credential: true`. Call `get-integration-field-options` with the `credential_id` to get valid account IDs. Never invent one.
 
@@ -162,7 +162,11 @@ Confirm the dataflow and dataset, the resource queried, the date window and whet
 > The query failed: {error}. This is usually an invalid field name or an incompatible metric/segment combination. Check {field} against the Query Builder for API v25.
 
 **No Google Ads credential:**
-> No Google Ads credential is connected. Connect one here: {setup URL}, then I can build the source.
+> No Google Ads account is connected yet. Connect one to continue:
+>
+> {setup_url}
+>
+> Connect it there, then tell me when it's done.
 
 **Zero rows returned:**
 > The query ran but returned no rows. The most likely cause is the date window — {window} — not overlapping any activity. Want me to widen it?

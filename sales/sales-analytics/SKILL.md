@@ -65,7 +65,7 @@ Call `get-dataflow` for each candidate. Note `schedule`, source health, and last
 
 ### 1d. Understand the data structure
 
-Call `get-schema` on each target dataset. If context was generated in Step 0, use the enriched schema directly.
+Call `get-schema` on each target dataset. If context was generated in Step 0, use the enriched schema directly. Otherwise build a mental mapping between `columnName` (used in SQL) and `label` (used when communicating). Take `columnName` verbatim and never assume a pattern. Column names derived from labels routinely contain spaces, dots and punctuation, so **always wrap them in double quotes**: `SELECT "Deal Stage", SUM("Amount") FROM data GROUP BY "Deal Stage"`.
 
 For sales/CRM schemas, watch for: opportunity_id, account_id, owner_id, stage, stage_history (rare; often requires snapshots), amount/expected_amount, close_date, created_date, won/lost flags, lead_source, segment, territory, probability. Stage history is the load-bearing one for cycle/conversion analysis — if it's missing, flag that some metrics will be approximations.
 
