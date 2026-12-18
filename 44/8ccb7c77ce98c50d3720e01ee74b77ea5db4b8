@@ -1,0 +1,47 @@
+capability/custom-dashboards/SKILL.md
+  s_bd6053e2297c92::t_46fdd02f681ef9 53
+capability/google-ads-custom-gaql/SKILL.md
+  s_bd6053e2297c92::t_aa8eb776dbe546 129,131-135,145-148,184
+ecommerce/shopify/shopify-year-in-review/SKILL.md
+  s_bd6053e2297c92::t_835c0cd3ee60fa 106-107
+marketing-and-ads/black-friday/black-friday-last-year-report/SKILL.md
+  s_bd6053e2297c92::t_a878541130d838 81
+seo-and-geo/branded-vs-non-branded-search-traffic/SKILL.md
+  s_bd6053e2297c92::t_2c8de1db16ce50 98-99
+seo-and-geo/content-decay-analysis/SKILL.md
+  s_bd6053e2297c92::t_5813d86d603fd0 104-105
+seo-and-geo/google-business-profile-performance-report/SKILL.md
+  s_bd6053e2297c92::t_f6f28118e1b568 101-102
+seo-and-geo/google-search-console-country-and-device-performance/SKILL.md
+  s_bd6053e2297c92::t_652833dcc3fdf3 99
+seo-and-geo/google-search-console-keyword-opportunities/SKILL.md
+  s_bd6053e2297c92::t_da21f0a5f076ac 114-115
+seo-and-geo/new-page-indexing-tracker/SKILL.md
+  s_bd6053e2297c92::t_66956b85024ba1 118-119
+seo-and-geo/organic-traffic-drop-diagnosis/SKILL.md
+  s_bd6053e2297c92::t_6d87daeb01ac99 104-105
+utilities/coupler-io-live-dashboard/SKILL.md
+  s_bd6053e2297c92::t_9bb8708bf75ee1 46,63,110
+utilities/coupler-io-live-dashboard/references/coupler-conventions.md
+  s_bd6053e2297c92::t_365bfab3426c95 110
+utilities/coupler-io-live-dashboard/references/snippets.js
+  s_bd6053e2297c92::t_70371265b2fd27 117,164,169
+utilities/google-calendar-year-in-review/SKILL.md
+  s_bd6053e2297c92::t_1de67398054227 70-72,77-78
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "448ccb7c77ce98c50d3720e01ee74b77ea5db4b8",
+  "prompts": {},
+  "sessions": {
+    "s_bd6053e2297c92": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "02f1ce16-1243-4be4-8947-6308f589d4ad",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Olexander Paladiy <olexander.paladiy@railsware.com>"
+    }
+  }
+}
