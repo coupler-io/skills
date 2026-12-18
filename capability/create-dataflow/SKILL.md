@@ -46,7 +46,12 @@ Before creating anything, check whether the workspace already has this data. Cre
 
 Call `list-templates` filtered by the requested source/metric to see if a pre-built template exists.
 
-**If a relevant template matches the user's request closely** → take the fast path. Explain what the template covers and confirm with the user that it matches their intent. On confirmation, call `create-dataflow-from-template` with the template ID. The result is a pre-configured dataflow. Some follow-up may still be needed (destination credentials, target sheet/table) — handle those with `update-dataflow-source` / `update-dataflow-destination`, then jump to Step 14 to verify it. Skip Steps 4–13.
+**If a relevant template matches the user's request closely** → take the fast path. Explain what the template covers and confirm with the user that it matches their intent. On confirmation:
+
+1. Call `create-dataflow-from-template` with the template ID. It takes no credential, so the new data flow's sources and destinations may have none yet.
+2. Call `get-dataflow` for the new data flow. For each source and destination whose `credential` is null, call `get-integration` with its `integration.key` (type `source` or `destination`). If `credential_provider` is empty, it needs no credential. Otherwise resolve the credential as in Step 6 (use the one active credential, ask which one, or share the connect link and wait), then set it with `update-dataflow-source` or `update-dataflow-destination` (`id` and `credential_id`).
+3. If a source or destination lists anything in `params_remaining_errors` (for example the target sheet or table), set those params the same way, resolving options as in Steps 7 and 10.
+4. Jump to Step 14 to preview it. Skip Steps 4–13.
 
 **If a template exists but only partially matches** (e.g., right source but wrong entity, or a dashboard template when user just wants raw data) → mention it briefly as an option, but default to proceeding with custom creation. Example: "There's a HubSpot Sales Dashboard template that includes deal data — want me to start from that, or set up a custom dataflow for just the fields you need?"
 
@@ -134,11 +139,11 @@ Examples:
 
 ### Step 12: Confirm or Create
 
-**Assess request clarity.** A request is "clear" when: the source, entity, destination, and credentials are all unambiguous, and all required parameters could be set from the user's request or sensible defaults.
+When to ask before acting: reads and preview runs need no question; creating, changing and full runs need a yes, unless the user's request already asked for exactly that. A request for data is not a request for a new data flow (Step 2 handles that).
 
-**If the request is clear** → skip confirmation. Proceed directly to Step 13. After creation, preview it (Step 14) and report what you configured (Step 15) so the user can request changes if needed.
+**If the request asked for this data flow and is clear** → skip confirmation. The request asked for it when it asks to set one up ("set up HubSpot deals into Google Sheets", "connect Stripe to BigQuery"). It is clear when the source, entity, destination and credentials are all unambiguous, and all required parameters could be set from the request or sensible defaults. Proceed directly to Step 13. After creation, preview it (Step 14) and report what you configured (Step 15) so the user can request changes if needed.
 
-**If the request is ambiguous** — you made non-obvious choices, picked between multiple valid interpretations, or set unusual optional parameters — present a summary first:
+**Otherwise** — the user asked for data rather than a data flow, you made non-obvious choices, picked between multiple valid interpretations, or set unusual optional parameters — present a summary first:
 
 ```
 **Dataflow:** {name}
