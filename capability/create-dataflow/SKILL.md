@@ -26,21 +26,33 @@ Extract from the user's request:
 - **Data object / entity** — what data they want (e.g., deals, campaigns, invoices)
 - **Filters** — date ranges, status filters, or other constraints
 - **Fields** — specific columns/properties requested, if any
-- **Destination type** — where data should go (e.g., Google Sheets, BigQuery). If not mentioned, ask.
+- **Destination type** — where data should go (e.g., Google Sheets, BigQuery). If not mentioned, don't ask yet: Step 2 may find the data already exists.
 
 If the request is too vague to act on, ask one targeted clarifying question. Do not ask open-ended questions.
 
-### Step 2: Check Templates
+### Step 2: Look for an Existing Data Flow
+
+Before creating anything, check whether the workspace already has this data. Creating a new data flow is the last option.
+
+1. Find the relevant data flows: call `search-datasets` with `source` set to the source from Step 1, or with a `query` naming the entity. If you were opened on a data flow, start with that one.
+2. For each data flow found, call `get-dataflow` and read its sources: the integration, the report or entity, the account and the date range (in `params`).
+3. Decide:
+   - **It already has the data** → say which data flow and data set hold it, then use it (`get-data`) or suggest it. Do not create anything.
+   - **It has related data, but not all of it** (a shorter date range, missing fields, another report or account of the same source) → suggest extending the most relevant data flow: change its source with `update-dataflow-source`, add a source with `create-dataflow-source`, or add a data set with `create-dataset`. Say what changes and that its destinations get the new data on the next run, and wait for a yes. Save a version with `save-dataflow-version` first, then preview (Step 14).
+   - **Several could fit** → list them and ask which one to use or extend.
+   - **Nothing relevant** → go to Step 3 and create a new data flow.
+
+### Step 3: Check Templates
 
 Call `list-templates` filtered by the requested source/metric to see if a pre-built template exists.
 
-**If a relevant template matches the user's request closely** → take the fast path. Explain what the template covers and confirm with the user that it matches their intent. On confirmation, call `create-dataflow-from-template` with the template ID. The result is a pre-configured dataflow. Some follow-up may still be needed (destination credentials, target sheet/table) — handle those with `update-dataflow-source` / `update-dataflow-destination`, then jump to Step 13 to verify it. Skip Steps 3–12.
+**If a relevant template matches the user's request closely** → take the fast path. Explain what the template covers and confirm with the user that it matches their intent. On confirmation, call `create-dataflow-from-template` with the template ID. The result is a pre-configured dataflow. Some follow-up may still be needed (destination credentials, target sheet/table) — handle those with `update-dataflow-source` / `update-dataflow-destination`, then jump to Step 14 to verify it. Skip Steps 4–13.
 
 **If a template exists but only partially matches** (e.g., right source but wrong entity, or a dashboard template when user just wants raw data) → mention it briefly as an option, but default to proceeding with custom creation. Example: "There's a HubSpot Sales Dashboard template that includes deal data — want me to start from that, or set up a custom dataflow for just the fields you need?"
 
-**If no relevant template** → proceed to Step 3 without mentioning templates.
+**If no relevant template** → proceed to Step 4 without mentioning templates.
 
-### Step 3: Validate Source Integration
+### Step 4: Validate Source Integration
 
 Call `list-integrations(type: "source")` to verify the requested source is available.
 
@@ -48,9 +60,9 @@ Call `list-integrations(type: "source")` to verify the requested source is avail
 
 **If source is available** → record the `integration_key` and proceed.
 
-### Step 4: Get Source Configuration Details
+### Step 5: Get Source Configuration Details
 
-Call `get-integration(type: "source", key: <integration_key>)` to retrieve the full parameter schema: entities/reports, required vs optional params, field options, date filters, defaults, validation rules, and conditional logic. Record its `credential_provider`: Step 5 needs it.
+Call `get-integration(type: "source", key: <integration_key>)` to retrieve the full parameter schema: entities/reports, required vs optional params, field options, date filters, defaults, validation rules, and conditional logic. Record its `credential_provider`: Step 6 needs it.
 
 Use this schema to:
 
@@ -59,9 +71,9 @@ Use this schema to:
 - Determine available date filter macros
 - Understand field selection options
 
-### Step 5: Resolve Source Credentials
+### Step 6: Resolve Source Credentials
 
-If `credential_provider` from Step 4 is empty, the source needs no credential. Go to Step 6.
+If `credential_provider` from Step 5 is empty, the source needs no credential. Go to Step 7.
 
 Otherwise call `list-credentials` with `provider` set to that `credential_provider` value.
 
@@ -77,9 +89,9 @@ When the user says it's done, call `list-credentials` again with the same `provi
 
 Never create a source without an active credential.
 
-### Step 6: Configure Source Parameters
+### Step 7: Configure Source Parameters
 
-Based on the schema from Step 4 and the user's request:
+Based on the schema from Step 5 and the user's request:
 
 1. **Set required parameters** — map user intent to exact parameter values from the schema. If a required parameter can't be inferred from the request and has no sensible default, ask the user.
 2. **Resolve dynamic dropdowns** — for any parameter the schema flags `resolve_options_with_tool: true`, call `get-integration-field-options` and pass the values listed in `options_depends_on`. The response gives the actual valid options (Salesforce object names, Google Ads account IDs, Stripe entity types, etc.). Pick from those and pass the option objects as is, with all their keys (not just `value` and `label`). Do not invent values; the API will reject anything not on the list.
@@ -90,7 +102,7 @@ Based on the schema from Step 4 and the user's request:
    - `{{startofweek}}`, `{{startofmonth}}`, `{{startofquarter}}`, `{{startofyear}}`
    - If no date range specified and dates are optional, use a sensible default (typically last 30 days for analytics sources, or omit for CRM-type sources where users usually want all records or filtered not by date).
 
-### Step 7: Validate Destination Integration
+### Step 8: Validate Destination Integration
 
 Call `list-integrations(type: "destination")` to verify the requested destination is available.
 
@@ -100,17 +112,17 @@ If the user hasn't specified a destination, ask. Present common options from the
 
 **If destination is available** → record the `integration_key` and proceed.
 
-### Step 8: Get Destination Configuration Details
+### Step 9: Get Destination Configuration Details
 
 Call `get-integration(type: "destination", key: <integration_key>)` to retrieve destination parameter schema. Record its `credential_provider`.
 
-### Step 9: Resolve Destination Credentials and Configure
+### Step 10: Resolve Destination Credentials and Configure
 
-Resolve the destination credential with the same logic as Step 5, using the destination's `credential_provider`.
+Resolve the destination credential with the same logic as Step 6, using the destination's `credential_provider`.
 
 Then configure destination parameters based on the schema and user's request (e.g., spreadsheet URL, sheet name, BigQuery dataset/table, write mode). For any parameter flagged `resolve_options_with_tool: true` (BigQuery dataset list, available Google Sheets, Snowflake schema list, etc.), call `get-integration-field-options` to fetch the valid options before picking a value.
 
-### Step 10: Generate Dataflow Name
+### Step 11: Generate Dataflow Name
 
 Create a descriptive name: `{Source} – {Entity/Report} → {Destination}`
 
@@ -119,11 +131,11 @@ Examples:
 - "Google Ads – Campaign Performance → BigQuery"
 - "Stripe – Invoices → Google Sheets"
 
-### Step 11: Confirm or Create
+### Step 12: Confirm or Create
 
 **Assess request clarity.** A request is "clear" when: the source, entity, destination, and credentials are all unambiguous, and all required parameters could be set from the user's request or sensible defaults.
 
-**If the request is clear** → skip confirmation. Proceed directly to Step 12. After creation, preview it (Step 13) and report what you configured (Step 14) so the user can request changes if needed.
+**If the request is clear** → skip confirmation. Proceed directly to Step 13. After creation, preview it (Step 14) and report what you configured (Step 15) so the user can request changes if needed.
 
 **If the request is ambiguous** — you made non-obvious choices, picked between multiple valid interpretations, or set unusual optional parameters — present a summary first:
 
@@ -140,7 +152,7 @@ Should I create this dataflow?
 
 Wait for user confirmation before proceeding.
 
-### Step 12: Create Dataflow
+### Step 13: Create Dataflow
 
 Execute in sequence:
 1. `create-dataflow(name)` → get `dataflow_id`
@@ -149,14 +161,7 @@ Execute in sequence:
 
 If any step fails, report the error clearly. Do not proceed to the next step on failure.
 
-**Grouping rule: group by what the user reports on, never one dataflow per entity.** The unit is usually the client (tenant, account), not the data entity or the report:
-- **One client, several entities or reports** (a client's multiple Google Ads reports; QuickBooks and Stripe for the same company) → **one dataflow, each attached as a separate source**: `create-dataflow` once, then `create-dataflow-source` per entity with the same `dataflow_id`. Name it for the client.
-- **Different clients, and ad accounts that usually belong to different clients** → **a separate dataflow each, by default**, so one client's data does not end up in another client's reports.
-- **All clients on purpose** (an agency's cross-client overview, totals across every account) → **one dataflow with a source per client account** is right. Name it for the overview, and make sure each client can still be told apart in the data, for example by an account column.
-
-When the user has not said whether they want clients separate or together, ask. The failure to avoid is one dataflow per entity of a single client.
-
-### Step 13: Preview and Verify
+### Step 14: Preview and Verify
 
 Test the configuration with a preview run before anyone waits on a full one. A preview samples each source quickly and writes nothing to the destination, so run it without asking.
 
@@ -167,7 +172,7 @@ Test the configuration with a preview run before anyone waits on a full one. A p
 
 If the user wants to combine the sources with a SQL dataset (`create-dataset`), build it after this step, using the column names `get-schema` returned.
 
-### Step 14: Report Result
+### Step 15: Report Result
 
 After the preview checks out, confirm:
 - Dataflow name and ID
@@ -183,7 +188,7 @@ Then offer the full run: it fetches all the data and writes it to the destinatio
 If the user wants to modify source or destination configuration after the dataflow is created:
 - Use `update-dataflow-source` or `update-dataflow-destination` with the relevant `id` and new `params`
 - These tools merge new params with existing ones — you don't need to resend the full configuration
-- After changing a source, preview again (Step 13) before offering a full run
+- After changing a source, preview again (Step 14) before offering a full run
 - To stop or resume a source or destination, set `lifecycle_state` (`active`, `paused` or `disabled`), not `enabled`
 
 ## Error Handling
@@ -191,7 +196,7 @@ If the user wants to modify source or destination configuration after the datafl
 **Source not found:**
 > Source "{name}" is not available in your Coupler.io account. Available sources include: {list top relevant matches}. Would you like to use one of these?
 
-**No credentials** (see Step 5; `{setup_url}` is the exact URL from `list-credentials`):
+**No credentials** (see Step 6; `{setup_url}` is the exact URL from `list-credentials`):
 > Connect your {source_name} account to continue:
 >
 > {setup_url}

@@ -90,18 +90,10 @@ Proceed when list-credentials confirms a credential for their source.
 
 ## Gate 4 — Build their dataflow
 
-1. **Group by client, not by entity.** One dataflow per client/tenant: attach a single client's
-   several entities or reports as separate sources within that one dataflow (create-dataflow once,
-   then create-dataflow-source per entity with the same dataflow id). By default keep **different
-   clients — and ad accounts that belong to different clients — in separate dataflows**. When the
-   user wants all clients together on purpose (an agency overview, totals across every account),
-   use one dataflow with a source per client account, and make sure each client can still be told
-   apart in the data. When it is unclear which they want, ask. Never create one dataflow per entity
-   of a single client. Name the dataflow for the client, or for the overview.
-2. Confirm before creating, as a prepared default:
+1. Confirm before creating, as a prepared default:
    > "I'm ready to create **[dataflow name]**: N source(s) ([entities]), refreshing to answer
    > *[their job]*. Create it and pull your data?"
-3. After creating and attaching sources, verify against their stated intent — right accounts,
+2. After creating and attaching sources, verify against their stated intent — right accounts,
    right entities, right date range, right workspace. Run a **preview** first (run-dataflow with
    run_mode "preview"): it samples each source quickly and writes nothing, so it needs no
    confirmation. Then read get-schema for each dataset and check the columns cover what they asked
