@@ -98,7 +98,8 @@ either figure. If the user would rather set it up themselves, say which report t
 A dataset that can't be queried still shows its schema — it isn't shared with this chat yet, which is
 a setting, not missing data. Offer to share it by adding a destination for this chat that shares that
 dataset. Don't switch which dataset an existing destination shares: whatever reads it now would break.
-If a run is in progress, retry; if the data is gone, re-run the dataflow and read the schema again.
+If a run is in progress, retry; if the data is gone, re-run the dataflow in full (`run-dataflow`
+with `run_mode: "full"`) and read the schema again.
 
 ## C. Coverage verdict — say this out loud before analysing anything
 

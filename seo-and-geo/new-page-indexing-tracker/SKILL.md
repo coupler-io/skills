@@ -115,8 +115,8 @@ site; Google caps inspections per property per day, so keep lists to the pages t
 is a snapshot of today, not a history.
 
 A dataset that can't be queried still shows its schema — that's a sharing setting, not
-missing data. If a run is in progress, retry; if the data is gone, re-run the dataflow and read the
-schema again.
+missing data. If a run is in progress, retry; if the data is gone, re-run the dataflow in full
+(`run-dataflow` with `run_mode: "full"`) and read the schema again.
 
 ## C. Coverage verdict — say this out loud before analysing anything
 

@@ -107,7 +107,7 @@ These are real validator/behavior quirks observed in the Cowork widget runtime, 
 - **`search-datasets`** requires at least one of `query`, `source`, or `name`. Passing only `dataflow_id` returns: `"Invalid parameters for search-datasets tool. Validation error: At least one of query, source, or name must be provided"`.
 - **`list-datasets`** accepts `dataflow_id` alone. This is the right operation for snapshot lookup.
 - **`get-dataflow`** does **not** include `last_dataset_snapshot_id`. It returns `id`, `name`, `sources`, `destinations` only. Do not use it to resolve snapshots.
-- **`run-dataflow`** triggers asynchronously. It returns when the run is queued, not when it's complete. To know when fresh data is available, poll `list-datasets` and watch for `last_dataset_snapshot_id` to change.
+- **`run-dataflow`** needs `run_mode`: `"full"` fetches all data and produces a new snapshot; `"preview"` only samples the sources and writes nothing, so a refresh button always uses `"full"`. It triggers asynchronously. It returns when the run is queued, not when it's complete. To know when fresh data is available, poll `list-datasets` and watch for `last_dataset_snapshot_id` to change.
 - **Snapshot IDs rotate.** Each successful run produces a new `last_dataset_snapshot_id`. Hardcoding a snapshot is always wrong.
 
 ## MCP response shapes in the widget runtime

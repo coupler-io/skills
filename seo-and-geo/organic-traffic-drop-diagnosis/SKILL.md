@@ -101,7 +101,8 @@ and sessions. Filter to `google / organic`. It answers one question only — did
 on the same day.
 
 A dataset that can't be queried still shows its schema — that's a sharing setting, not missing data.
-If a run is in progress, retry; if the data is gone, re-run the dataflow and read the schema again.
+If a run is in progress, retry; if the data is gone, re-run the dataflow in full (`run-dataflow`
+with `run_mode: "full"`) and read the schema again.
 
 ## C. Coverage verdict — say this out loud before analysing anything
 

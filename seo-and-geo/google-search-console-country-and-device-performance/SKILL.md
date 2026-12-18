@@ -96,7 +96,7 @@ impressions and position. `aggregateDataBy` (Auto, Page, Property) changes posit
 query, country and device rows aggregate by property, page rows by page — so compare numbers only
 within one setting. A dataset that can't be queried still shows its schema — that's a sharing
 setting, not missing data. If a run is in progress, retry; if the data is gone, re-run the dataflow
-and read the schema again.
+in full (`run-dataflow` with `run_mode: "full"`) and read the schema again.
 
 ## C. Coverage verdict — say this out loud before analysing anything
 

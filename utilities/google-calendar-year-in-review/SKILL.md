@@ -67,14 +67,15 @@ Otherwise set it up, saying each step in one line:
    guide, developers.google.com/workspace/calendar/api/guides/errors, checked 2026-12-09). Empty
    is the only setting that is sure to return the whole year. If you can browse the web, check
    that page. If it says something different, follow the page and say this skill is out of date.
-3. **Preview, then read the schema.** Check the column labels against the `base` block of the
-   saved query in Queries (below). That block is the only place source columns are named;
-   a relabel is fixed there.
+3. **Preview, then read the schema.** Call `run-dataflow` with `run_mode: "preview"`. Check the
+   column labels against the `base` block of the saved query in Queries (below). That block is the
+   only place source columns are named; a relabel is fixed there.
 4. **Save the expanded table** as a SQL dataset in the same data flow, from Queries (below),
    with `{{SOURCE_TABLE}}` set to the events dataset's table name and `{{TZ}}` to the user's
    timezone (D). SQL datasets refuse table functions such as unnest in the FROM clause; the saved
    query is written around that, so don't "tidy" it back.
-5. **Share that table** with the data flow's AI destination, then run the data flow in full.
+5. **Share that table** with the data flow's AI destination, then run the data flow in full
+   (`run-dataflow` with `run_mode: "full"`).
 6. **Write the table's context**: what one row is, the timezone, the call definition, and that
    recurring series are expanded here.
 

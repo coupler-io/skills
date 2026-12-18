@@ -78,7 +78,7 @@ Say which datasets you picked for each side.
 **The data has to reach back that far.** Google Ads and Meta sources default to the last 60 days. If a dataset starts
 after last year's build-up, that side is one change away, not dead: offer to move that source's start
 date to before last year's build-up and then refresh the data flow. Make the change and run the
-refresh only once the user agrees. If the refreshed data still starts late, the platform returned no
+refresh (`run-dataflow` with `run_mode: "full"`) only once the user agrees. If the refreshed data still starts late, the platform returned no
 older rows — report how far back it goes.
 
 ## C. Coverage verdict — say this out loud before querying
