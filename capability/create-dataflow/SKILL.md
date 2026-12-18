@@ -35,22 +35,14 @@ If the request is too vague to act on, ask one targeted clarifying question. Do 
 Before creating anything, check whether the workspace already has this data. Creating a new data flow is the last option.
 
 1. Find the relevant data flows: call `search-datasets` with `source` set to the source from Step 1, or with a `query` naming the entity. If you were opened on a data flow, start with that one.
-2. For each data flow found, call `get-dataflow` and read its sources (the integration, the report or entity, the account and the date range, in `params`) and its destinations.
+2. For each data flow found, call `get-dataflow` and read its sources: the integration, the report or entity, the account and the date range (in `params`).
 3. Decide:
    - **It already has the data** → say which data flow and data set hold it, then use it (`get-data`) or suggest it. Do not create anything.
-   - **It has related data, but not all of it** (a shorter date range, missing fields, another report or account of the same source) → plan to extend the most relevant data flow: change its source with `update-dataflow-source`, add a source with `create-dataflow-source`, or add a data set with `create-dataset`. Show the plan (below) and wait for a yes.
-   - **Several could fit** → list them, each with its source and date range, and ask which one to use or extend. Never pick one silently.
-   - **Nothing relevant** → create a new data flow from Step 3. If the request names the source, the data and the destination, state the plan in one line ("I found no data flow with this data, so I'll create HubSpot – Deals → Google Sheets.") and go on without waiting for a yes.
+   - **It has related data, but not all of it** (a shorter date range, missing fields, another report or account of the same source) → suggest extending the most relevant data flow: change its source with `update-dataflow-source`, add a source with `create-dataflow-source`, or add a data set with `create-dataset`. Before changing anything, show a short plain-text plan: what exists, the change you recommend, what it affects (its destinations, and whether it needs a full run) and the other option, usually a separate data flow. Then wait for a yes. Save a version with `save-dataflow-version` first, then preview (Step 14).
+   - **Several could fit** → list them and ask which one to use or extend.
+   - **Nothing relevant** → go to Step 3 and create a new data flow.
 
-**Outside the Coupler.io app.** Clients such as Claude or ChatGPT see only the data flows connected to them, so the search can miss data the workspace has. When the search finds nothing, add: "I can see only data flows connected to this client. If this data exists elsewhere in Coupler.io, tell me." It is harmless inside the app too, so say it whenever you are not sure which client you are in.
-
-**The plan.** Before the first change to an existing data flow, write a short plan with four parts:
-- What exists: the data flow name, its source and its date range.
-- The change you recommend, in one sentence.
-- What it affects: the destinations that get this data, and whether it needs a full run.
-- The other option, usually a separate data flow.
-
-Then ask "Should I go ahead with the plan?" and wait for a yes. Write it as plain text, with no buttons: some clients show only text. Example:
+Example of the plan:
 
 ```
 Google Ads data already exists in "Google Ads – Campaigns → BigQuery", from 1 Jan 2026.
@@ -60,8 +52,6 @@ Other option: create a separate data flow for 2025.
 
 Should I go ahead with the plan?
 ```
-
-On a yes, save a version with `save-dataflow-version` first, with a `name` that says what is about to change. Then make the change and preview (Step 14).
 
 ### Step 3: Check Templates
 
@@ -212,7 +202,6 @@ If the user wants to modify source or destination configuration after the datafl
 - These tools merge new params with existing ones — you don't need to resend the full configuration
 - After changing a source, preview again (Step 14) before offering a full run
 - To stop or resume a source or destination, set `lifecycle_state` (`active`, `paused` or `disabled`), not `enabled`
-- For a data flow that existed before this conversation, show the plan from Step 2 and save a version with `save-dataflow-version` before the change
 
 ## Error Handling
 
