@@ -1,0 +1,21 @@
+capability/create-dataflow/SKILL.md
+  s_bd6053e2297c92::t_a46217a1f9ebc0 99-103
+capability/google-ads-custom-gaql/SKILL.md
+  s_bd6053e2297c92::t_7ab9474971e9c8 99-105
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "31812b73da6431912dfa74f6fbfec89bc7407daf",
+  "prompts": {},
+  "sessions": {
+    "s_bd6053e2297c92": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "02f1ce16-1243-4be4-8947-6308f589d4ad",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Olexander Paladiy <olexander.paladiy@railsware.com>"
+    }
+  }
+}
