@@ -14,7 +14,7 @@ description: >-
 metadata:
   title: "Get Started with Coupler.io"
   short_description: "Gets you from an empty Coupler.io workspace to your own data in the chat, connecting your first source along the way."
-  version: 0.3.0
+  version: 0.2.0
   category: capability
   sources: []
 ---
@@ -50,19 +50,10 @@ Proceed when you know the source and the job.
 ## Gate 2 — Route: template first, scratch second
 
 1. Call list-templates for the user's source and job.
-2. If a good match exists, use the template path (it is the fastest route to data). Gate 4
-   creates it.
-3. If no match, use the from-scratch path: fetch the create-dataflow skill with get-skill. It
-   covers the same ground as Gates 3 to 5, so use each skill only for its own part, never both
-   for the same step:
-   - **From create-dataflow:** Steps 4, 5, 8 and 9 to check the source and destination
-     integrations; Steps 7, 10 (parameters only) and 11 to configure parameters and name the
-     data flow; Step 13 for the create calls.
-   - **From this skill:** Gate 3 to connect credentials, for the source and the destination,
-     instead of Step 6 and the credential part of Step 10; Gate 4 to confirm and preview,
-     instead of Steps 12 and 14; Gate 5 to run and show the data, instead of Step 15.
-   - **Skip** create-dataflow Steps 1 to 3: Gate 1 and this gate already did them, and an empty
-     workspace has no data flow to reuse.
+2. If a good match exists, use the template path (it is the fastest route to data).
+3. If no match, use the from-scratch path: fetch the create-dataflow skill with get-skill and use
+   it to choose the integration and set its parameters. Connecting, confirming, running and
+   showing the data follow Gates 3 to 5 here, not that skill's steps.
 4. Tell the user which route you chose, in one sentence. Keep momentum.
 
 ## Gate 3 — Connect their source (the make-or-break step)
@@ -96,25 +87,14 @@ If the re-check finds no credential, it may have been connected in a different w
 plainly and ask which workspace they connected it in, then verify there. If authorization keeps
 failing, offer the Coupler.io web app as a fallback once — do not loop the user.
 
-If the destination needs a credential too (its get-integration `credential_provider` is not
-empty), connect it the same way.
-
-Proceed when list-credentials confirms a credential for their source, and for the destination if
-it needs one.
+Proceed when list-credentials confirms a credential for their source.
 
 ## Gate 4 — Build their dataflow
 
-1. Confirm before creating, as a prepared default, unless their request already asked for exactly
-   this data flow. A request for their data ("pull my Shopify orders") is not a request for a
-   new data flow, so most new users get this question:
+1. Confirm before creating, as a prepared default:
    > "I'm ready to create **[dataflow name]**: N source(s) ([entities]), refreshing to answer
    > *[their job]*. Create it and pull your data?"
-2. On the template path, call create-dataflow-from-template. It takes no credential, so then
-   call get-dataflow and, for each source or destination whose `credential` is null and whose
-   integration has a `credential_provider` (get-integration), set the credential from Gate 3
-   with update-dataflow-source or update-dataflow-destination (`id` and `credential_id`). Set
-   any parameter listed in `params_remaining_errors` the same way.
-3. After creating and attaching sources, verify against their stated intent — right accounts,
+2. After creating and attaching sources, verify against their stated intent — right accounts,
    right entities, right date range, right workspace. Run a **preview** first (run-dataflow with
    run_mode "preview"): it samples each source quickly and writes nothing, so it needs no
    confirmation. Then read get-schema for each dataset and check the columns cover what they asked
@@ -127,8 +107,7 @@ Proceed when the dataflow is created and verified.
 ## Gate 5 — Run it and show them THEIR data
 
 1. Run the full dataflow (run-dataflow with run_mode "full") and tell them, in one line, that it's
-   fetching their data. The yes in Gate 4 ("Create it and pull your data?") covers this run. If
-   Gate 4 asked nothing, run it only if their request asked for the data; otherwise ask once.
+   fetching their data.
 2. **A full run can take longer than this chat turn, and the preview's sample can't be queried** —
    so don't promise instant results. Say it plainly:
    > "It's pulling your data now — this can take a few minutes. Ping me when you're ready and I'll
@@ -171,7 +150,6 @@ conversation. Do not stack further suggestions.
 
 - No feature tours, no capability lists, no pricing talk, no multi-question intake.
 - The chat is home base; the browser step is a one-minute detour, always scripted with a return.
-- When to ask before acting: reads and preview runs need no question; creating, changing and full
-  runs need a yes, unless the user's request already asked for exactly that. A request for data
-  is not a request for a new data flow.
+- Reads and preview runs need no question. Creating, changing and full runs need a yes, unless
+  the user's request already asked for exactly that.
 - Never present numbers you have not verified against the user's intent as "their data".
