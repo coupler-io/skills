@@ -103,8 +103,8 @@ Changed after date is set on the source. Last year's figures are then short and 
 wrong in the direction of good news. That side is one change away, not dead. Orders with activities
 has one date filter, **Changed after date** (the Created after filter doesn't apply to it). Offer to
 set it to 1 January of last year, or clear it, and refresh the data flow. Make the change and run the
-refresh only once the user agrees. If the refreshed data still starts late, the store has no older
-orders: report how far back it goes.
+refresh (`run-dataflow` with `run_mode: "full"`) only once the user agrees. If the refreshed data
+still starts late, the store has no older orders: report how far back it goes.
 
 **Read the schema and map the columns** onto the roles in Queries (below). The labels there come
 from the Shopify Orders with COGS template's dataset and a store's can differ. Check the sign of

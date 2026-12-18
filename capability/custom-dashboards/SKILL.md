@@ -50,7 +50,7 @@ Unless the user asks for something else, the first version already includes all 
      - **Offer to extend the source's start date** so the default period works next time.
    - **Thin months.** A month with far fewer rows or a much lower metric than its neighbours, or than another dataset from the same source, is usually incomplete, not a real drop. A source that requests many high-cardinality dimensions together (city, age, gender, page URL) can return far fewer rows. Say so on the page, and offer to remove dimensions the dashboard doesn't use.
 
-   **Changing the dataflow** to fix the window or the dimensions: save a version with `save-dataflow-version` first, and warn that the dataset may also feed other destinations, which will lose removed columns. Then start a full run with `run-dataflow`. Runs are asynchronous. Before telling the user the data is updated, check that the dataset's `last_success_run_at` is later than the run you started.
+   **Changing the dataflow** to fix the window or the dimensions: save a version with `save-dataflow-version` first, and warn that the dataset may also feed other destinations, which will lose removed columns. Then start a full run: `run-dataflow` with `run_mode: "full"`. Runs are asynchronous. Before telling the user the data is updated, check that the dataset's `last_success_run_at` is later than the run you started.
 
 ### Step 3: Write the dashboard
 

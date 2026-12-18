@@ -114,7 +114,7 @@ function monthLabel(iso) {
 // Snapshot lookup + run-and-poll refresh
 // =============================================================================
 // Always resolve last_dataset_snapshot_id at load via list-datasets — never
-// hardcode it. For forced refresh (button), call run-dataflow and poll
+// hardcode it. For forced refresh (button), call a full run-dataflow and poll
 // list-datasets until the snapshot ID changes.
 
 // All Coupler.io operations go through the single dispatcher tool.
@@ -161,12 +161,12 @@ async function runQuery(snapshotId, query) {
   return [];
 }
 
-// Force a refresh: trigger run-dataflow, poll list-datasets until snapshot
+// Force a refresh: trigger a full run-dataflow, poll list-datasets until snapshot
 // ID changes (or up to maxMs). Returns the new snapshot info or throws.
 async function forceRefresh(dataflowId, oldSnapshotId, opts = {}) {
   const intervalMs = opts.intervalMs ?? 5000;
   const maxMs = opts.maxMs ?? 5 * 60 * 1000;
-  await callCoupler("run-dataflow", { dataflow_id: dataflowId });
+  await callCoupler("run-dataflow", { dataflow_id: dataflowId, run_mode: "full" });
   const start = Date.now();
   while (Date.now() - start < maxMs) {
     await new Promise(r => setTimeout(r, intervalMs));

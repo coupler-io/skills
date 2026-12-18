@@ -126,18 +126,25 @@ A dataflow accepts unlimited sources, so this is added alongside whatever is alr
 
 **If the GAQL data will be combined with a packaged report, put both sources in the same dataflow.** `create-dataset` can only reference datasets from the same dataflow, so splitting them across two dataflows makes them impossible to join later without redoing the source.
 
-### Step 7: Run and Verify
+### Step 7: Preview and Verify
 
-Call `run-dataflow`, then `get-schema` on the resulting dataset. Report what you find before anyone analyses it.
+Test the source with a preview run before anyone waits on a full one. A preview samples each source quickly and writes nothing to the destination, so run it without asking.
+
+1. Call `run-dataflow` with `run_mode: "preview"`.
+2. Call `get-schema` on the GAQL dataset (find it with `list-datasets` filtered by the dataflow). If the schema is still pending, check again up to 5 times. If it's still pending, tell the user the preview is running and continue on their next message.
+3. Check the columns below. If they are wrong, fix the query with `update-dataflow-source` and preview again. If the run failed, use the query-rejected message under Error Handling. After three failed previews, stop and show the user the error.
 
 | Check | What you're looking for |
 |---|---|
 | Column names | Raw API names, not Coupler.io labels — `cost_micros`, not `Cost: Amount spend` |
 | Units | Anything ending `_micros` is millionths. Divide by 1,000,000 |
 | Grain | One row per what? Confirm it matches Step 4 |
-| Row count | Zero rows usually means the date window missed the activity, not a broken query |
 
 Coupler.io relabels and formats a handful of report types; Custom GAQL is not one of them. Anything downstream — a dashboard, another skill, a saved query — needs the raw names.
+
+Then offer the full run: it fetches all the data and writes it to the destination, and can take minutes. Call `run-dataflow` with `run_mode: "full"` only when the user says yes, or asked for the data in their request. Otherwise remind them they can run it when ready, or set up a schedule in Coupler.io.
+
+After the full run, check the row count: `rows_count` in `list-datasets`, once the dataset's `last_success_run_at` is later than the run you started. Zero rows usually means the date window missed the activity, not a broken query. A preview's sample can't tell you this.
 
 ### Step 8: Combine With a Packaged Report, If Both Are in Play
 
@@ -174,7 +181,7 @@ Confirm the dataflow and dataset, the resource queried, the date window and whet
 >
 > Connect it there, then tell me when it's done.
 
-**Zero rows returned:**
+**Zero rows after the full run:**
 > The query ran but returned no rows. The most likely cause is the date window — {window} — not overlapping any activity. Want me to widen it?
 
 **A packaged report type would have worked:**
