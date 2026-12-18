@@ -96,7 +96,13 @@ FROM campaign
 WHERE segments.date BETWEEN '{{30daysago}}' AND '{{today}}'
 ```
 
-Available macros: `{{today}}`, `{{yesterday}}`, `{{7daysago}}`, `{{30daysago}}`, `{{60daysago}}`, `{{90daysago}}`, `{{startofweek}}`, `{{startofmonth}}`, `{{startofquarter}}`, `{{startofyear}}`.
+A macro name follows one of three patterns (units: `day`, `week`, `month`, `quarter`, `year`, `hour`):
+
+- `today`, `yesterday`, `tomorrow`
+- a number, a unit, then `ago` or `fromnow`: `{{7daysago}}`, `{{30daysago}}`, `{{90daysago}}`, `{{2weeksago}}`
+- `this`, `last` or `next`, a unit, then `start` or `end`: `{{thismonthstart}}`, `{{thisquarterstart}}`, `{{thisyearstart}}`, `{{lastmonthstart}}`, `{{lastmonthend}}`
+
+Use only these patterns. The query field does not check macros when you save it: any other name renders as an empty string when the data flow runs, and the query then fails.
 
 **Prefer a macro over a fixed date whenever the source will be scheduled.** A hardcoded range keeps re-pulling the same window on every refresh and the data quietly stops advancing. Use fixed `YYYY-MM-DD` dates only for a genuine one-off backfill, and say so when you do.
 
